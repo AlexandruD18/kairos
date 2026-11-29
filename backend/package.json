@@ -12,14 +12,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "googleapis": "^150.0.0",
     "node-ical": "^0.20.1"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.18",
     "@types/express": "^5.0.2",
     "@types/node": "^22.15.0",
     "tsx": "^4.19.4",

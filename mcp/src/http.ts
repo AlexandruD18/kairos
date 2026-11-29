@@ -16,6 +16,8 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { createServer } from "./index.ts";
 
 const PORT = Number(process.env.MCP_HTTP_PORT ?? 3002);
+// ngrok si collega in locale: dalla rete il server non deve essere raggiungibile
+const HOST = process.env.MCP_HTTP_HOST ?? "127.0.0.1";
 
 let secret = process.env.MCP_SECRET?.trim();
 if (!secret || secret.length < 16) {
@@ -67,9 +69,9 @@ app.use((_req, res) => {
   res.status(404).end();
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   const domain = process.env.NGROK_DOMAIN?.trim();
-  console.log(`Kairos MCP (HTTP) su http://localhost:${PORT}${MCP_PATH}`);
+  console.log(`Kairos MCP (HTTP) su http://${HOST}:${PORT}${MCP_PATH}`);
   console.log(`Backend usato: ${process.env.BACKEND_URL ?? "http://localhost:3001"}\n`);
   if (domain) {
     console.log("1. In un'altra finestra avvia ngrok:");

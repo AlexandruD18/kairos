@@ -237,3 +237,53 @@ test("suggerisce a chi delegare dall'organigramma", async () => {
   const ceo = await (await fetch(`${baseUrl}/events/mock-roadmap/delegates`)).json() as { critical: boolean };
   assert.equal(ceo.critical, true, "con il CEO il meeting è critico");
 });
+
+/** GET con un header Host a scelta (fetch non permette di cambiarlo) */
+async function getWithHost(path: string, host: string): Promise<number> {
+  const { request } = await import("node:http");
+  const url = new URL(path, baseUrl);
+  return new Promise((resolve, reject) => {
+    const req = request({ hostname: url.hostname, port: url.port, path: url.pathname, headers: { host } }, (res) => {
+      res.resume();
+      resolve(res.statusCode ?? 0);
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+test("accetta solo richieste indirizzate a localhost (niente DNS rebinding)", async () => {
+  assert.equal(await getWithHost("/health", "localhost:3001"), 200);
+  assert.equal(await getWithHost("/health", "127.0.0.1:3001"), 200);
+  assert.equal(await getWithHost("/health", "[::1]:3001"), 200);
+  assert.equal(await getWithHost("/health", "evil.example.com"), 403);
+  assert.equal(await getWithHost("/health", "localhost.evil.example.com:3001"), 403);
+});
+
+test("non manda header CORS: un sito esterno non può leggere le risposte", async () => {
+  const response = await fetch(`${baseUrl}/events`, { headers: { origin: "https://evil.example.com" } });
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
+
+test("PATCH accetta solo campi noti e valida titolo, date e partecipanti", async () => {
+  const { response, event } = await postEvent("Da modificare");
+  assert.equal(response.status, 201);
+  const patch = (body: unknown) =>
+    fetch(`${baseUrl}/events/${event.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+  assert.equal((await patch({ title: "  " })).status, 400);
+  assert.equal((await patch({ end: "2099-05-12T09:00:00.000Z" })).status, 400, "fine prima dell'inizio attuale");
+  assert.equal((await patch({ attendees: "a@b.it" })).status, 400);
+  assert.equal((await patch({ readonly: true })).status, 400, "nessun campo modificabile");
+
+  const ok = await patch({ title: "Modificato", readonly: true, id: "altro-id" });
+  assert.equal(ok.status, 200);
+  const updated = await ok.json() as { id: string; title: string; readonly: boolean };
+  assert.equal(updated.title, "Modificato");
+  assert.equal(updated.id, event.id);
+  assert.equal(updated.readonly, false);
+});
