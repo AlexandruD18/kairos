@@ -33,7 +33,7 @@ voti e previsioni si collegano ai meeting giusti. La conversione del formato è 
 | GET | `/events?from&to` | Eventi di Google + ICS uniti e ordinati (default: -7 / +14 giorni) |
 | GET | `/events/:id` | Un evento |
 | POST | `/events` | `{ title, start, end, attendees? }` |
-| PATCH | `/events/:id` | Campi parziali. 403 se l'evento è in sola lettura |
+| PATCH | `/events/:id` | Solo `title`, `start`, `end`, `attendees`; la fine deve restare dopo l'inizio. 403 se l'evento è in sola lettura |
 | DELETE | `/events/:id` | 403 se l'evento è in sola lettura |
 | GET | `/free-slots?date=YYYY-MM-DD&duration=30` | Slot liberi tra 9:00 e 18:00 |
 | POST | `/ratings` | `{ event_id, rating 1-5, effort 1-5, note? }` |
@@ -43,6 +43,14 @@ voti e previsioni si collegano ai meeting giusti. La conversione del formato è 
 | GET | `/events/:id/delegates` | Fino a 3 colleghi del team a cui delegare, da `data/organigramma.json` (utente: `USER_EMAIL`) |
 
 Gli errori sono `{ "error": "messaggio" }`: **li legge Claude**, quindi devono essere chiari.
+
+## Sicurezza
+
+Il backend non ha login e con `MOCK=false` può scrivere sul Google Calendar autorizzato, quindi:
+
+- ascolta solo su `127.0.0.1` (variabile `HOST`): dalla rete locale non è raggiungibile;
+- non manda header CORS: un sito aperto nel browser non può leggere né modificare il calendario. La web app passa dal proxy `/api` di Next.js e il server MCP chiama da Node, quindi il CORS non serve;
+- accetta solo richieste con header Host `localhost`, `127.0.0.1` o `::1`, più i nomi in `ALLOWED_HOSTS`. Le altre ricevono 403: così un sito esterno non può usare il DNS rebinding per farsi passare per localhost.
 
 ## File
 

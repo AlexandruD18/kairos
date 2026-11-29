@@ -2,7 +2,6 @@
 //  Kairos Backend — API REST usate da MCP server e frontend.
 // ============================================================
 import express, { type NextFunction, type Request, type Response } from "express";
-import cors from "cors";
 import type { NewEvent, EventPatch, NewRating } from "../../shared/types.ts";
 import { todayIn } from "../../shared/time.ts";
 import { addRating, getRatings, getSummary, upsertEventSnapshot } from "../../db/src/db.ts";
@@ -13,7 +12,24 @@ import { predict } from "./predict.ts";
 import { suggestDelegates } from "./delegate.ts";
 
 const app = express();
-app.use(cors());
+
+// Niente CORS: il frontend passa dal proxy /api di Next.js e il server MCP chiama da Node,
+// quindi nessun sito aperto nel browser può leggere o modificare il calendario.
+// Il controllo dell'header Host blocca anche il DNS rebinding verso localhost.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", ...config.allowedHosts]);
+
+function hostname(header: string | undefined): string {
+  if (!header) return "";
+  const h = header.toLowerCase();
+  if (h.startsWith("[")) return h.slice(1, h.indexOf("]"));
+  return h.split(":")[0];
+}
+
+app.use((req, res, next) => {
+  if (LOCAL_HOSTS.has(hostname(req.headers.host))) return next();
+  res.status(403).json({ error: `Host "${req.headers.host ?? ""}" non ammesso. Aggiungilo ad ALLOWED_HOSTS nel .env del backend.` });
+});
+
 app.use(express.json());
 
 function parseDate(value: unknown, name: string): Date {
@@ -63,10 +79,33 @@ app.post("/events", async (req, res) => {
 });
 
 app.patch("/events/:id", async (req, res) => {
-  const body = req.body as EventPatch;
-  if (body.start !== undefined) parseDate(body.start, "start");
-  if (body.end !== undefined) parseDate(body.end, "end");
-  res.json(await updateEvent(req.params.id, body));
+  const body = (req.body ?? {}) as EventPatch;
+  const patch: EventPatch = {};
+  if (body.title !== undefined) patch.title = requireString(body.title, "title");
+  if (body.start !== undefined) {
+    parseDate(body.start, "start");
+    patch.start = body.start;
+  }
+  if (body.end !== undefined) {
+    parseDate(body.end, "end");
+    patch.end = body.end;
+  }
+  if (body.attendees !== undefined) {
+    if (!Array.isArray(body.attendees) || !body.attendees.every((a) => typeof a === "string")) {
+      throw new HttpError(400, `"attendees" deve essere una lista di indirizzi email`);
+    }
+    patch.attendees = body.attendees;
+  }
+  if (Object.keys(patch).length === 0) {
+    throw new HttpError(400, "Nessun campo da modificare: usa title, start, end o attendees");
+  }
+  if (patch.start !== undefined || patch.end !== undefined) {
+    const current = await getEvent(req.params.id);
+    const start = new Date(patch.start ?? current.start);
+    const end = new Date(patch.end ?? current.end);
+    if (end <= start) throw new HttpError(400, "La fine deve essere dopo l'inizio");
+  }
+  res.json(await updateEvent(req.params.id, patch));
 });
 
 app.delete("/events/:id", async (req, res) => {

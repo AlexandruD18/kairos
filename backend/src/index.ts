@@ -4,6 +4,6 @@
 import { config } from "./config.ts";
 import { app } from "./app.ts";
 
-app.listen(config.port, () => {
-  console.log(`Kairos backend su http://localhost:${config.port}  (MOCK=${config.mock})`);
+app.listen(config.port, config.host, () => {
+  console.log(`Kairos backend su http://${config.host}:${config.port}  (MOCK=${config.mock})`);
 });

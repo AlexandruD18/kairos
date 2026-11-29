@@ -2,8 +2,18 @@ import "dotenv/config";
 
 export const config = {
   port: Number(process.env.PORT ?? 3001),
+  /** Solo questo computer: il backend non ha login e può scrivere sul calendario. */
+  host: process.env.HOST ?? "127.0.0.1",
+  /**
+   * Nomi host accettati nell'header Host, oltre a localhost, 127.0.0.1 e ::1.
+   * Blocca il DNS rebinding: un sito esterno non può farsi passare per localhost.
+   */
+  allowedHosts: (process.env.ALLOWED_HOSTS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
   mock: (process.env.MOCK ?? "true").toLowerCase() === "true",
-  /** Solo con MOCK=true: file JSON del gruppo DB da usare al posto degli eventi finti (es. ./example-data/calendario.json) */
+  /** Solo con MOCK=true: file JSON del calendario della demo da usare al posto degli eventi finti (es. ./example-data/calendario.json) */
   mockDataFile: process.env.MOCK_DATA_FILE || null,
   timezone: process.env.TIMEZONE ?? "Europe/Rome",
   /** Chi usa il calendario: deve essere nell'organigramma (backend/data/organigramma.json) */

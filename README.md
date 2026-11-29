@@ -65,6 +65,7 @@ Alcune scelte:
 - **Il server MCP non parla mai con Google.** Chiama il backend via HTTP, quindi Claude e la web app vedono sempre gli stessi dati e le stesse regole, sola lettura compresa.
 - **Gli errori sono scritti per Claude.** Ogni errore del backend è un messaggio in italiano chiaro (`{ "error": "..." }`): Claude lo legge e sa come correggersi.
 - **Si lavora senza Google.** Con `MOCK=true` il backend simula i calendari in memoria, scritture comprese. Ognuno ha potuto sviluppare la sua parte senza aspettare l'autenticazione.
+- **Il backend resta sul tuo computer.** Non ha login, quindi ascolta solo su `127.0.0.1`, non manda header CORS e rifiuta le richieste con un header Host diverso da localhost. Un sito aperto nel browser non può toccare il calendario.
 
 ## Provarlo in locale
 
