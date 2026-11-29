@@ -1,5 +1,8 @@
 version: 2
 updates:
+    # Solo aggiornamenti minor e patch, raggruppati in una PR per cartella.
+    # Le versioni maggiori (TypeScript, @types/node fuori da Node 22, googleapis...)
+    # cambiano API e tipi: si aggiornano a mano, quando serve.
     - package-ecosystem: npm
       directories: ["/backend", "/db", "/mcp", "/frontend-next"]
       schedule:
@@ -7,9 +10,18 @@ updates:
       groups:
           minor-e-patch:
               update-types: ["minor", "patch"]
+      ignore:
+          - dependency-name: "*"
+            update-types: ["version-update:semver-major"]
+          # node-ical è ancora 0.x: anche un aumento minor può rompere il connettore ICS
+          - dependency-name: "node-ical"
+            update-types: ["version-update:semver-minor"]
       open-pull-requests-limit: 5
 
     - package-ecosystem: github-actions
       directory: "/"
       schedule:
           interval: monthly
+      groups:
+          actions:
+              patterns: ["*"]
