@@ -1,6 +1,6 @@
 // ============================================================
-//  SMSA — Server MCP in modalità HTTP (Streamable HTTP).
-//  Serve per usare SMSA da claude.ai e dall'app Claude sul cellulare:
+//  Kairos — Server MCP in modalità HTTP (Streamable HTTP).
+//  Serve per usare Kairos da claude.ai e dall'app Claude sul cellulare:
 //  claude.ai → ngrok → questo server (porta 3002) → backend (porta 3001)
 //
 //  Avvio:  npm.cmd run http
@@ -69,7 +69,7 @@ app.use((_req, res) => {
 
 app.listen(PORT, () => {
   const domain = process.env.NGROK_DOMAIN?.trim();
-  console.log(`SMSA MCP (HTTP) su http://localhost:${PORT}${MCP_PATH}`);
+  console.log(`Kairos MCP (HTTP) su http://localhost:${PORT}${MCP_PATH}`);
   console.log(`Backend usato: ${process.env.BACKEND_URL ?? "http://localhost:3001"}\n`);
   if (domain) {
     console.log("1. In un'altra finestra avvia ngrok:");

@@ -17,7 +17,7 @@ import {
 } from "../../shared/types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const DB_PATH = process.env.SMSA_DB_PATH ?? join(here, "..", "data", "smsa.db");
+const DB_PATH = process.env.KAIROS_DB_PATH ?? join(here, "..", "data", "kairos.db");
 const SCHEMA_PATH = join(here, "..", "schema.sql");
 
 let db: DatabaseSync | null = null;

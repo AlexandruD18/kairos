@@ -1,5 +1,5 @@
 // ============================================================
-//  Client HTTP verso il backend SMSA.
+//  Client HTTP verso il backend Kairos.
 //  ⚠️ Server MCP in stdio: MAI console.log (stdout è del protocollo).
 //     Per i log usare solo console.error.
 // ============================================================
@@ -19,7 +19,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error(`Backend SMSA non raggiungibile su ${BASE}. È avviato? (cd backend && npm run dev)`);
+    throw new Error(`Backend Kairos non raggiungibile su ${BASE}. È avviato? (cd backend && npm run dev)`);
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

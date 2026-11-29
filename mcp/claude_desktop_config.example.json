@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "smsa": {
+    "kairos": {
       "command": "node",
       "args": [
-        "C:\\Users\\User\\smsa\\mcp\\node_modules\\tsx\\dist\\cli.mjs",
-        "C:\\Users\\User\\smsa\\mcp\\src\\index.ts"
+        "C:\\Users\\User\\kairos\\mcp\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\Users\\User\\kairos\\mcp\\src\\index.ts"
       ],
       "env": {
         "BACKEND_URL": "http://localhost:3001",
