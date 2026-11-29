@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dayIndex, startOfWeek } from "@/lib/dates";
-import { CALENDAR_OWNER, loadMockMeetings } from "@/lib/mock";
+import { CALENDAR_OWNER, DEMO_DATE, demoWeekShift, loadMockMeetings } from "@/lib/mock";
+import raw from "@/data/calendario.json";
 
-const meetings = loadMockMeetings();
+const meetings = loadMockMeetings(DEMO_DATE);
 const minutes = (m: { start: Date; end: Date }) => (m.end.getTime() - m.start.getTime()) / 60_000;
 const weeks = [16, 23, 30].map((d) => startOfWeek(new Date(`2026-11-${d}T12:00:00+01:00`)));
 const inWeek = (w: Date) => meetings.filter((m) => {
@@ -10,7 +11,7 @@ const inWeek = (w: Date) => meetings.filter((m) => {
     return d >= 0 && d < 7;
 });
 
-describe("dati del gruppo DB (calendario.json) per la demo", () => {
+describe("dati della demo (calendario.json)", () => {
     it("appartengono a marco.rossi e coprono tre settimane piene", () => {
         expect(CALENDAR_OWNER).toBe("marco.rossi@azienda.it");
         for (const w of weeks) expect(inWeek(w).length).toBeGreaterThanOrEqual(18);
@@ -46,5 +47,38 @@ describe("dati del gruppo DB (calendario.json) per la demo", () => {
         expect(standups.length).toBeGreaterThanOrEqual(10);
         expect(new Set(standups.map((m) => m.organizer)).size).toBe(1);
         expect(standups.every((m) => m.recurring)).toBe(true);
+    });
+});
+
+describe("dati della demo spostati sulla settimana corrente", () => {
+    const original = loadMockMeetings(DEMO_DATE);
+
+    it("con la data della demo le date restano quelle del file", () => {
+        expect(demoWeekShift(DEMO_DATE)).toBe(0);
+        expect(original[0].start.toISOString()).toBe(new Date(raw.events[0].start).toISOString());
+    });
+
+    it("mesi dopo, la settimana della demo diventa quella corrente", () => {
+        const now = new Date(2027, 4, 19, 11, 0); // mercoledì 19 maggio 2027, ora locale
+        const shifted = loadMockMeetings(now);
+        const week = startOfWeek(now);
+        const thisWeek = shifted.filter((m) => {
+            const d = dayIndex(week, m.start);
+            return d >= 0 && d < 7;
+        });
+        expect(thisWeek.length).toBe(inWeek(weeks[1]).length);
+        expect(thisWeek.some((m) => m.utilita !== null)).toBe(true);
+        expect(thisWeek.some((m) => m.impact !== null)).toBe(true);
+    });
+
+    it("sposta solo di settimane intere: stesso giorno della settimana, stesso orario anche con l'ora legale", () => {
+        const shifted = loadMockMeetings(new Date(2027, 6, 14, 12, 0)); // luglio, ora legale
+        shifted.forEach((m, i) => {
+            const o = original[i];
+            expect(m.id).toBe(o.id);
+            expect(m.start.getDay()).toBe(o.start.getDay());
+            expect([m.start.getHours(), m.start.getMinutes()]).toEqual([o.start.getHours(), o.start.getMinutes()]);
+            expect(m.end.getTime() - m.start.getTime()).toBe(o.end.getTime() - o.start.getTime());
+        });
     });
 });

@@ -66,7 +66,7 @@ Vitest con Testing Library, in `test/`:
 | `activity.test.ts` | confronto tra due letture: creato, spostato, rinominato, eliminato |
 | `scores.test.ts` | livelli, quadranti, colori, impact e suggerimenti |
 | `dates.test.ts` | settimana da lunedì, intervalli a cavallo di due mesi, formati |
-| `mock.test.ts` | dati della demo: tre settimane piene, durate da 30 minuti a 2 ore, nessuna sovrapposizione, voti sui passati e impact sui futuri |
+| `mock.test.ts` | dati della demo: tre settimane piene, spostate sulla settimana corrente senza cambiare giorni e orari, durate da 30 minuti a 2 ore, nessuna sovrapposizione, voti sui passati e impact sui futuri |
 | `components.test.tsx` | blocco evento, riquadro di dettaglio con le azioni, pannello laterale |
 | `useMeetings.test.ts` | conferma, elimina, modifica e simulazione di Claude |
 
@@ -78,7 +78,7 @@ Si sceglie con `NEXT_PUBLIC_DATA_SOURCE` in `.env.local`.
 
 | Valore | Dati | Note |
 |---|---|---|
-| `mock` (predefinito) | `src/data/calendario.json`, copia di `backend/example-data/calendario.json` | Non serve il backend. Il pulsante "Simula una modifica" sposta un meeting per provare il lampeggio. |
+| `mock` (predefinito) | `src/data/calendario.json`, copia di `backend/example-data/calendario.json`, con le date spostate sulla settimana corrente | Non serve il backend. Il pulsante "Simula una modifica" sposta un meeting per provare il lampeggio. |
 | `api` | backend Express della cartella `backend/` | Next gira `/api/*` su `BACKEND_URL` (default `http://localhost:3001`) e legge ogni 3 secondi. |
 
 Con `api` il frontend usa questi endpoint del backend: `/health`, `/events`, `/ratings`, `/ratings/summary`, `/predictions`, `PATCH /events/:id`, `DELETE /events/:id`.

@@ -126,10 +126,10 @@ function initialEvents(): CalendarEvent[] {
   return list;
 }
 
-/** Con MOCK_DATA_FILE gli eventi arrivano dal calendario di esempio del gruppo DB */
+/** Con MOCK_DATA_FILE gli eventi arrivano dal calendario della demo, spostato sulla settimana corrente */
 function loadEvents(): CalendarEvent[] {
   if (!config.mockDataFile) return initialEvents();
-  const cal = readDemoCalendar(config.mockDataFile);
+  const cal = readDemoCalendar(config.mockDataFile, new Date(), config.timezone);
   return cal.events.map((e) => toCalendarEvent(e, cal.calendar_owner));
 }
 

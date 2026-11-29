@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 const FILE = fileURLToPath(new URL("../example-data/calendario.json", import.meta.url));
 
-test("demoData: legge il calendario del gruppo DB e lo converte in CalendarEvent", async () => {
+test("demoData: legge il calendario della demo e lo converte in CalendarEvent", async () => {
     const { readDemoCalendar, toCalendarEvent } = await import("../../shared/demoData.ts");
     const cal = readDemoCalendar(FILE);
     assert.equal(cal.calendar_owner, "marco.rossi@azienda.it");
@@ -42,8 +42,44 @@ test("connettore mock: con MOCK_DATA_FILE usa gli eventi del file", async () => 
     process.env.MOCK = "true";
     process.env.MOCK_DATA_FILE = FILE;
     const { mockConnector } = await import("../src/connectors/mock.ts");
-    const list = await mockConnector.list(new Date("2026-11-23T00:00:00+01:00"), new Date("2026-11-30T00:00:00+01:00"));
+    const { readDemoCalendar } = await import("../../shared/demoData.ts");
+    // il connettore usa il calendario spostato sulla settimana corrente: si cerca nella stessa settimana
+    const cal = readDemoCalendar(FILE);
+    const evt = cal.events.find((e) => e.utilita)!;
+    const day = new Date(evt.start);
+    const monday = new Date(day.getTime() - ((day.getUTCDay() + 6) % 7) * 86_400_000 - 12 * 3_600_000);
+    const list = await mockConnector.list(monday, new Date(monday.getTime() + 8 * 86_400_000));
     assert.ok(list.length >= 18);
     assert.ok(list.some((e) => e.title === "Standup Tech Leads Software"));
     assert.ok(list.every((e) => e.id.startsWith("evt_")));
+});
+
+test("demoData: con la data della demo le date restano quelle del file", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { readDemoCalendar, demoWeekShift } = await import("../../shared/demoData.ts");
+    const raw = JSON.parse(readFileSync(FILE, "utf8"));
+    const demoDay = new Date("2026-11-26T12:00:00+01:00");
+    assert.equal(demoWeekShift(raw, demoDay), 0);
+    assert.deepEqual(readDemoCalendar(FILE, demoDay).events, raw.events);
+});
+
+test("demoData: mesi dopo la demo cade nella settimana corrente, stessi giorni e orari anche con l'ora legale", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { readDemoCalendar, demoWeekShift } = await import("../../shared/demoData.ts");
+    const raw = JSON.parse(readFileSync(FILE, "utf8"));
+    const now = new Date("2027-07-14T10:00:00+02:00"); // mercoledì, ora legale
+    const weeks = demoWeekShift(raw, now);
+    assert.ok(weeks > 0);
+    const cal = readDemoCalendar(FILE, now);
+    cal.events.forEach((e, i) => {
+        const o = raw.events[i];
+        assert.equal(e.id, o.id);
+        assert.equal(e.start.slice(11, 19), o.start.slice(11, 19), "stesso orario locale");
+        assert.equal(e.start.slice(19), "+02:00", "offset dell'ora legale");
+        assert.equal(new Date(e.start).getUTCDay(), new Date(o.start).getUTCDay(), "stesso giorno della settimana");
+        assert.equal(Date.parse(e.end) - Date.parse(e.start), Date.parse(o.end) - Date.parse(o.start));
+    });
+    // l'ultimo meeting valutato cade nella settimana di `now` (lunedì 12 - domenica 18 luglio 2027)
+    const lastRated = cal.events.filter((e) => e.utilita).map((e) => e.start).sort().at(-1)!;
+    assert.ok(lastRated >= "2027-07-12" && lastRated < "2027-07-19", lastRated);
 });
