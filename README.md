@@ -1,136 +1,149 @@
-# SMSA — Calendario gestito da Claude
+# Kairos
 
-MVP per l'hackathon: un server MCP permette a **Claude** di gestire tutti i calendari
-(Google + iCloud/ICS) e di valutare i meeting con due punteggi, **rating** ed **effort**.
-La **web UI** mostra in tempo reale cosa succede.
+**Meno riunioni, più impatto.** Kairos dà a Claude l'accesso al tuo calendario: Claude legge l'agenda, sposta e cancella meeting, registra quanto ti è servito ognuno e ti dice quali vale la pena tenere.
 
-```
-Claude Desktop ──stdio──► mcp/ ──HTTP──► backend/ ──► Google Calendar (lettura + scrittura)
-                                             │  └──► Calendari ICS / iCloud (sola lettura)
-         frontend-next/ ──HTTP (/api)────────┤
-                                             └──► db/ (SQLite: rating + effort)
-                         shared/types.ts  ←  contratti comuni a tutti i team
-```
+[![Frontend CI](https://github.com/AlexandruD18/kairos/actions/workflows/frontend-next.yml/badge.svg)](https://github.com/AlexandruD18/kairos/actions/workflows/frontend-next.yml)
+![Node.js 22.13+](https://img.shields.io/badge/node-22.13%2B-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-555)
 
-## Struttura e team
+![Vista settimanale di Kairos: meeting colorati per quadrante, impact dei prossimi meeting e suggerimenti di Claude](docs/img/kairos-settimana.png)
 
-| Cartella | Team | Cosa contiene |
+Progetto nato in un hackathon a novembre 2026, sviluppato in team in pochi giorni.
+
+## Il problema
+
+Chi lavora in un'azienda medio-grande passa buona parte della settimana in riunione, e di molte riunioni a fine giornata non resta niente. Il calendario però non sa distinguere un 1:1 utile da un allineamento di un'ora in cui nessuno decide nulla.
+
+Kairos aggiunge due numeri a ogni meeting, **utilità** ed **effort** da 1 a 5, e li fa raccogliere a Claude mentre ci parli:
+
+> **Tu:** Com'è andato il daily di oggi? Inutile, ma mi ha stancato parecchio.
+>
+> **Claude:** Ho salvato per il daily di oggi utilità 1 ed effort 4.
+
+Con lo storico dei voti Kairos mette ogni meeting in uno di quattro quadranti e stima in anticipo quanto varranno quelli in agenda.
+
+| | Effort basso | Effort alto |
 |---|---|---|
-| `shared/` | **tutti** | `types.ts` (Event, Rating, quadranti) e `time.ts` (date con fuso). Ogni modifica va concordata. |
-| `db/` | Database | Schema SQLite, funzioni di accesso, seed e reset per la demo |
-| `backend/` | Backend | API REST Express, connettori Google / ICS / mock |
-| `mcp/` | Server MCP | Server MCP con 9 tool + 1 prompt per Claude Desktop |
-| `frontend-next/` | Frontend | Next.js: calendario settimanale a schermo intero con utilità, effort e impact, dettaglio evento, attività di Claude. Vedi il suo README |
+| **Utilità alta** | **Da tenere** | **Da ottimizzare**: preparalo meglio |
+| **Utilità bassa** | **Da accorciare** o sostituire con un messaggio scritto | **Da eliminare**: rifiuta e chiedi il verbale |
 
-Ogni cartella ha il suo `README.md` con **i ticket del team** (✅ già fatto nello scheletro, 🔲 da fare).
+## Cosa fa
 
-## Requisiti
+- **Gestisce il calendario da chat.** Claude legge gli eventi di Google Calendar e dei calendari ICS (iCloud e simili), crea, sposta e cancella meeting e trova slot liberi tra le 9 e le 18. Gli eventi ICS sono in sola lettura e il backend blocca le modifiche.
+- **Prevede il valore dei meeting futuri.** Per i meeting non ancora valutati Kairos calcola utilità ed effort previsti: usa la media dei ricorrenti con lo stesso titolo, oppure dei meeting con parole del titolo in comune, partendo dalla media generale dell'utente. Due regole correggono il risultato: i meeting con la direzione o con un cliente chiave salgono, quelli a cui sono già invitati molti colleghi del tuo team scendono. Ogni nuovo voto aggiorna subito le previsioni.
+- **Suggerisce a chi delegare.** Dall'organigramma propone fino a tre colleghi in base alle competenze sul tema, all'autonomia decisionale se il meeting è critico, alla crescita dei junior se non lo è, e al fatto di essere liberi in quell'orario.
+- **Mostra tutto in una web app.** Il calendario settimanale colora i meeting passati per quadrante e mostra l'impact da 0 a 10 di quelli futuri. Quando Claude modifica un evento, il blocco lampeggia e la modifica compare nel pannello "Attività di Claude", aggiornato ogni 3 secondi.
 
-- **Node.js 22.13 o superiore** (serve per SQLite integrato): `node --version`
-- Git
+![Dettaglio di un meeting: descrizione, invitati, voti di utilità ed effort e azioni rapide](docs/img/kairos-dettaglio-meeting.png)
 
-## Avvio rapido (modalità MOCK, senza Google)
+## Architettura
 
-Funziona subito con eventi finti: ogni team può lavorare senza aspettare gli altri.
+```
+Claude Desktop ──stdio──┐
+                        ├──► mcp/ ──HTTP──► backend/ ──► Google Calendar (lettura e scrittura)
+claude.ai, app mobile ──┘                      │  └───► Calendari ICS / iCloud (sola lettura)
+   (HTTP via ngrok)                            │
+                    frontend-next/ ──/api──────┤
+                                               └──► db/ (SQLite: voti e storico)
+                    shared/  ←  tipi e regole comuni a tutti i pacchetti
+```
 
-```powershell
-# 1. Database
-cd db
-npm install
-npm run reset          # crea il DB e carica 18 meeting di esempio
+| Cartella | Cosa contiene |
+|---|---|
+| [`mcp/`](mcp/README.md) | Server MCP con 11 tool e il prompt `weekly_review`, in stdio per Claude Desktop o in HTTP per claude.ai e l'app mobile |
+| [`backend/`](backend/README.md) | API REST in Express: connettori Google, ICS e mock, slot liberi, previsioni, deleghe |
+| [`db/`](db/README.md) | SQLite integrato in Node (`node:sqlite`): schema, accesso ai dati, seed e reset per la demo |
+| [`frontend-next/`](frontend-next/README.md) | Web app in Next.js con calendario settimanale, dettaglio evento e attività di Claude |
+| `shared/` | Tipi condivisi, regola dei quadranti, gestione delle date con fuso orario |
 
-# 2. Backend  (nuovo terminale)
-cd backend
-npm install
-copy .env.example .env # su Mac/Linux: cp .env.example .env
-npm run dev            # → http://localhost:3001/health
+**Stack:** TypeScript, Node.js 22, Express, SQLite, Model Context Protocol SDK, Next.js, React, CSS Modules, Vitest, Testing Library, GitHub Actions.
 
-# 3. Frontend  (nuovo terminale)
+Alcune scelte:
+
+- **Il server MCP non parla mai con Google.** Chiama il backend via HTTP, quindi Claude e la web app vedono sempre gli stessi dati e le stesse regole, sola lettura compresa.
+- **Gli errori sono scritti per Claude.** Ogni errore del backend è un messaggio in italiano chiaro (`{ "error": "..." }`): Claude lo legge e sa come correggersi.
+- **Si lavora senza Google.** Con `MOCK=true` il backend simula i calendari in memoria, scritture comprese. Ognuno ha potuto sviluppare la sua parte senza aspettare l'autenticazione.
+
+## Provarlo in locale
+
+Serve **Node.js 22.13 o superiore**, per SQLite integrato.
+
+### Solo la web app (un minuto)
+
+```bash
 cd frontend-next
 npm install
-copy .env.example .env.local   # poi mettete NEXT_PUBLIC_DATA_SOURCE=api (vedi frontend-next/README.md)
-npm run dev            # → http://localhost:3000
-
-# 4. Server MCP
-cd mcp
-npm install
-# poi configurate Claude Desktop: vedi mcp/README.md
+cp .env.example .env.local     # Windows: copy .env.example .env.local
+npm run dev                    # http://localhost:3000
 ```
 
-## Collegare Google Calendar a Claude Desktop
+Usa i dati di esempio inclusi: tre settimane di meeting di un'azienda inventata. Il pulsante "Simula una modifica" fa vedere cosa succede quando Claude sposta un evento.
 
-Il server MCP attuale usa il trasporto **stdio**: questa procedura collega SMSA a
-Claude Desktop sul computer locale, non a Claude sul web.
+### Tutto il sistema, con Claude
 
-### 1. Configurare Google Calendar API e OAuth
+Tre terminali dalla radice del repository:
 
-1. In [Google Cloud Console](https://console.cloud.google.com/), create o selezionate un progetto e abilitate **Google Calendar API**.
-2. Configurate la schermata di consenso OAuth come **External** e, durante lo sviluppo, lasciatela in **Testing**. Aggiungete come test user l'account Google che userete.
-3. Create un **OAuth Client ID** di tipo **Desktop app** e scaricate il file JSON.
-4. Salvate il file come `backend/credentials.json`. Non condividetelo e non aggiungetelo a Git: contiene credenziali private.
+```bash
+# 1. Database con i voti di esempio
+cd db && npm install && npm run reset
 
-### 2. Autorizzare il backend
+# 2. Backend in modalità mock, senza account Google
+cd backend && npm install && cp .env.example .env && npm run dev   # http://localhost:3001/health
 
-Nel file `backend/.env` impostate `MOCK=false`. Se volete usare un calendario diverso da quello principale, impostate anche `GOOGLE_CALENDAR_ID`; per i percorsi personalizzati usate `GOOGLE_CREDENTIALS_PATH` e `GOOGLE_TOKEN_PATH`.
-
-Da un terminale:
-
-```powershell
-cd backend
-npm install
-npm run auth
-```
-
-Aprite nel browser il link OAuth mostrato nel terminale, accedete con l'account aggiunto come test user e autorizzate l'accesso a Google Calendar. Al termine vengono creati `backend/token.json` e il callback locale sulla porta `3333` completa il login. Conservate il token come una credenziale: non condividetelo né committatelo.
-
-### 3. Avviare il backend
-
-Lasciate il backend attivo in un terminale:
-
-```powershell
-cd backend
+# 3. Web app collegata al backend
+cd frontend-next && npm install && cp .env.example .env.local
+# in .env.local: NEXT_PUBLIC_DATA_SOURCE=api
 npm run dev
 ```
 
-Verificate `http://localhost:3001/health`: la risposta deve includere `"ok": true` e `"mock": false`. Avviate i comandi dalla cartella `backend`, così i percorsi OAuth relativi puntano ai file appena configurati.
+Poi collega il server MCP:
 
-### 4. Collegare Claude Desktop al server MCP
+- **Claude Desktop:** `cd mcp && npm install`, quindi copia [`mcp/claude_desktop_config.example.json`](mcp/claude_desktop_config.example.json) nella configurazione di Claude Desktop (Impostazioni → Sviluppatore → Modifica configurazione), correggi i percorsi e riavvia l'app.
+- **claude.ai e app mobile:** `npm run http` dentro `mcp/` più un tunnel ngrok, poi aggiungi Kairos come connettore personalizzato. I passaggi sono in [`mcp/README.md`](mcp/README.md).
 
-1. Installate le dipendenze MCP: in un altro terminale eseguite `cd mcp` e `npm install`.
-2. In Claude Desktop aprite **Impostazioni → Sviluppatore → Modifica configurazione**.
-3. Copiate le impostazioni da [mcp/claude_desktop_config.example.json](mcp/claude_desktop_config.example.json) nel file di configurazione aperto. Se il file contiene già altri server MCP, aggiungete solo la voce `smsa` sotto `mcpServers`.
-4. Sostituite nei percorsi di `args` il percorso d'esempio con il percorso assoluto del progetto sul vostro computer. In JSON, su Windows, scrivete i separatori come `\\`. Lasciate `BACKEND_URL` su `http://localhost:3001` se non avete cambiato la porta.
-5. Chiudete completamente Claude Desktop e riapritelo. I tool `smsa` dovrebbero apparire nel menu degli strumenti.
-6. Con il backend ancora attivo, provate prima a chiedere a Claude di elencare gli eventi; verificate poi una modifica o una creazione sul calendario Google.
+Per usare un Google Calendar vero imposta `MOCK=false` e segui la configurazione OAuth in [`backend/README.md`](backend/README.md). Le modifiche agiscono davvero sul calendario autorizzato, ma Kairos non manda inviti né aggiornamenti ai partecipanti (`sendUpdates: "none"`).
 
-Le scritture e le eliminazioni agiscono davvero sul calendario Google autorizzato. Il connettore attualmente imposta `sendUpdates: "none"`, quindi non invia inviti o aggiornamenti ai partecipanti. Per i dettagli sulla configurazione MCP, consultate anche [mcp/README.md](mcp/README.md); per variabili e autenticazione Google, [backend/README.md](backend/README.md).
+### Da chiedere a Claude
 
-### Calendario pieno per mostrare la UI
+Prima di ogni prova `cd db && npm run reset` riporta i dati allo stato iniziale.
 
-Per far vedere il calendario con settimane piene di meeting invece degli eventi finti:
+1. "Cosa ho domani?"
+2. "Com'è andato il daily di oggi? Inutile, ma mi ha stancato parecchio."
+3. "Quali meeting dovrei eliminare?"
+4. "Cancella il prossimo weekly status report e spostami il daily di domani in uno slot libero."
+5. "A chi posso delegare la riunione di giovedì?"
 
-```powershell
-cd db;      $env:SEED_FILE="../backend/example-data/calendario.json"; npm run reset
-cd backend; # nel .env: MOCK_DATA_FILE=./example-data/calendario.json
-            npm run dev
+Oppure il prompt `weekly_review`: Claude analizza la settimana e propone cosa tagliare, ma non tocca nulla senza conferma.
+
+## Test e CI
+
+```bash
+cd backend && npm test          # API HTTP con SQLite in memoria e calendario mock
+cd frontend-next && npm test    # punteggi, date, client API, componenti e hook
+npm run typecheck               # in ogni cartella
 ```
 
-Lo script della demo qui sotto usa invece gli eventi finti: per tornarci, togliete `MOCK_DATA_FILE`
-e rilanciate `npm run reset` senza `SEED_FILE`.
+GitHub Actions esegue typecheck, test e build della web app a ogni pull request che tocca `frontend-next/` o `shared/`.
 
-## Script della demo
+## Limiti noti
 
-Prima di ogni prova: `cd db && npm run reset`
+È un prototipo da hackathon. Cosa manca:
 
-1. **"Cosa ho domani?"** → Claude legge Google + iCloud (gli eventi iCloud hanno il lucchetto 🔒)
-2. **"Com'è andato il daily di oggi? Inutile, ma mi ha stancato parecchio"** → Claude salva rating 1-2 ed effort 4 → compare nella UI
-3. **"Quali meeting dovrei eliminare?"** → Claude usa la matrice rating × effort → *Weekly status report*
-4. **"Cancella il prossimo weekly status report e spostami il daily di domani in uno slot libero"** → si aggiorna live nella UI
-5. Bonus: prompt `weekly_review` da Claude Desktop
+- la previsione è una media pesata dei voti passati, non un modello addestrato;
+- dei calendari ICS non vengono lette le eccezioni dei meeting ricorrenti;
+- "Conferma partecipazione" aggiorna solo l'interfaccia: il backend non risponde ancora agli inviti;
+- `/events` non restituisce descrizione e organizzatore, quindi con i dati reali il dettaglio evento è più povero che con i dati di esempio;
+- la CI copre solo la web app, non backend e server MCP;
+- il server MCP in HTTP si protegge con un segreto nell'URL, non con OAuth.
 
-## Ordine di integrazione
+## Team
 
-1. Tutti partono in modalità MOCK (`MOCK=true` nel `.env` del backend)
-2. Backend completa l'auth Google (B2) → `MOCK=false`
-3. Prova end-to-end dello script della demo
-4. Prove ripetute, sempre con `npm run reset` prima di ogni giro
+Kairos è nato come progetto di squadra nel repository [nicolasdeceglie-create/smsa](https://github.com/nicolasdeceglie-create/smsa). Hanno lavorato al codice:
+
+- [Alexandru Mihai Dimofte](https://github.com/AlexandruD18): web app in Next.js, dati della demo, CI
+- [Carlo Picco](https://github.com/piccok8): previsione dei meeting e delega dall'organigramma
+- [Pier77Repeter](https://github.com/Pier77Repeter): test del backend e dati di esempio
+- [Nicolas De Ceglie](https://github.com/nicolasdeceglie-create): repository originale
+
+Persone, aziende e meeting dei dati di esempio sono inventati.

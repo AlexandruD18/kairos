@@ -1,4 +1,4 @@
-# Team Backend
+# Kairos · backend
 
 API REST su `http://localhost:3001`, usate dal server MCP e dal frontend.
 
@@ -6,7 +6,7 @@ API REST su `http://localhost:3001`, usate dal server MCP e dal frontend.
 npm install
 copy .env.example .env
 npm run dev        # riavvio automatico a ogni modifica
-npm run auth       # login Google (ticket B2), una volta sola
+npm run auth       # login Google, una volta sola
 npm run typecheck
 npm test           # test HTTP d'integrazione con SQLite in memoria e calendario mock
 ```
@@ -15,7 +15,7 @@ Con `MOCK=true` (default) usa eventi finti in memoria, **scritture comprese**: l
 
 ## Dati della demo
 
-Con `MOCK=true` il backend usa eventi finti scritti nel codice. Per avere la settimana piena del gruppo DB
+Con `MOCK=true` il backend usa eventi finti scritti nel codice. Per avere il calendario completo della demo
 (62 meeting dal 16 novembre al 4 dicembre, con orari e durate diverse) aggiungete al `.env`:
 
 ```
@@ -51,21 +51,3 @@ Gli errori sono `{ "error": "messaggio" }`: **li legge Claude**, quindi devono e
 - `src/freeSlots.ts`: calcolo degli slot liberi
 - `src/connectors/mock.ts | google.ts | ics.ts`
 - `src/auth.ts`: login OAuth Google
-
-## Ticket
-
-| | Ticket | Note |
-|---|---|---|
-| ✅ | B1. Setup Express + TS + .env | |
-| 🔲 | **B2. Auth Google, DA FARE SUBITO** | Google Cloud Console → abilita Calendar API → consenso OAuth "Esterno" in **Testing**, aggiungi i test user → credenziali "App desktop" → salva come `backend/credentials.json` → `npm run auth` |
-| 🟡 | B3. Google: lettura | Codice scritto in `connectors/google.ts`, **da testare** con credenziali vere |
-| 🟡 | B4. Google: scrittura | Come sopra. Decidete `sendUpdates` (`"none"` = nessun invito ai partecipanti) |
-| ✅ | B5. Endpoint eventi | |
-| ✅ | B6. Endpoint rating | |
-| 🟡 | B7. Connettore ICS (iCloud) | Codice scritto, da testare con un vero link iCloud pubblico. TODO: eccezioni dei ricorrenti (`exdate`) |
-| ✅ | B8. Slot liberi | |
-| ✅ | B9. Riepilogo rating | |
-| ✅ | B10. Cache eventi (30s) | |
-| ✅ | B11. Modalità mock | |
-| 🔲 | B12. Preparare il calendario Google di demo | Un account Google dedicato con eventi realistici per le prossime 2 settimane (titoli uguali a quelli del seed del DB) |
-| 🔲 | B13. Prova a `MOCK=false` | Tutti gli endpoint con Google vero + ICS, verificate i fusi orari |
