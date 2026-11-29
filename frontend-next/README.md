@@ -1,6 +1,6 @@
-# SMSA · frontend Next.js
+# Kairos · frontend Next.js
 
-Calendario settimanale di SMSA in Next.js: tutta l'app sta in una schermata, senza scroll, così in demo si può affiancare a Claude Desktop.
+Calendario settimanale di Kairos in Next.js: tutta l'app sta in una schermata, senza scroll, così in demo si può affiancare a Claude Desktop.
 
 Cosa c'è:
 
@@ -100,12 +100,12 @@ src/
   components/   Header, WeekCalendar, EventCard, EventPopover, Sidebar
   hooks/        useMeetings: dati, polling, confronto per il lampeggio, azioni
   lib/          tipi, date, punteggi, client del backend, dati mock
-  data/         calendario.json del gruppo DB
+  data/         calendario.json della demo
 ```
 
-## Da fare con il backend
+## Limiti attuali
 
 - I voti del seed (`seed-N`) e gli eventi del connettore mock (`mock-*`) hanno id diversi: il frontend li collega per titolo e orario di inizio. Con Google Calendar gli id coincidono e il collegamento è diretto.
 - Il backend non ha ancora un endpoint per rispondere agli inviti: "Conferma partecipazione" per ora aggiorna solo la UI (`confirm` in `src/hooks/useMeetings.ts`).
 - `/events` non restituisce descrizione, organizzatore e ricorrenza: con `api` il riquadro mostra solo quello che arriva. Se il backend li aggiunge a `CalendarEvent`, basta mapparli in `src/lib/api.ts`.
-- L'impact dal backend parte dal rating previsto; se il gruppo DB aggiunge un campo `impact` vero, va letto al suo posto in `src/lib/api.ts`.
+- L'impact dal backend parte dal rating previsto; se il database aggiunge un campo `impact` vero, va letto al suo posto in `src/lib/api.ts`.
