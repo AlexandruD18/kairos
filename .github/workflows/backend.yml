@@ -1,0 +1,42 @@
+name: Backend, database e server MCP
+
+on:
+    push:
+        branches: [main]
+        paths: ["backend/**", "db/**", "mcp/**", "shared/**", ".github/workflows/backend.yml"]
+    pull_request:
+        paths: ["backend/**", "db/**", "mcp/**", "shared/**", ".github/workflows/backend.yml"]
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  # node:sqlite senza flag serve Node 22.13 o superiore
+                  node-version: "22.x"
+                  cache: npm
+                  cache-dependency-path: |
+                      db/package-lock.json
+                      backend/package-lock.json
+                      mcp/package-lock.json
+            - name: Database
+              working-directory: db
+              run: |
+                  npm ci
+                  npm run typecheck
+            - name: Backend
+              working-directory: backend
+              run: |
+                  npm ci
+                  npm run typecheck
+                  npm test
+            - name: Server MCP
+              working-directory: mcp
+              run: |
+                  npm ci
+                  npm run typecheck

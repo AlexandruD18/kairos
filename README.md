@@ -3,6 +3,7 @@
 **Meno riunioni, più impatto.** Kairos dà a Claude l'accesso al tuo calendario: Claude legge l'agenda, sposta e cancella meeting, registra quanto ti è servito ognuno e ti dice quali vale la pena tenere.
 
 [![Frontend CI](https://github.com/AlexandruD18/kairos/actions/workflows/frontend-next.yml/badge.svg)](https://github.com/AlexandruD18/kairos/actions/workflows/frontend-next.yml)
+[![Backend CI](https://github.com/AlexandruD18/kairos/actions/workflows/backend.yml/badge.svg)](https://github.com/AlexandruD18/kairos/actions/workflows/backend.yml)
 ![Node.js 22.13+](https://img.shields.io/badge/node-22.13%2B-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-555)
@@ -126,7 +127,7 @@ cd frontend-next && npm test    # punteggi, date, client API, componenti e hook
 npm run typecheck               # in ogni cartella
 ```
 
-GitHub Actions esegue typecheck, test e build della web app a ogni pull request che tocca `frontend-next/` o `shared/`.
+GitHub Actions ha due workflow: typecheck, test e build della web app quando cambiano `frontend-next/` o `shared/`; typecheck di database, backend e server MCP più i test del backend quando cambiano `db/`, `backend/`, `mcp/` o `shared/`. Dependabot propone ogni settimana gli aggiornamenti delle dipendenze.
 
 ## Limiti noti
 
@@ -136,7 +137,6 @@ GitHub Actions esegue typecheck, test e build della web app a ogni pull request 
 - dei calendari ICS non vengono lette le eccezioni dei meeting ricorrenti;
 - Kairos non accetta e non rifiuta inviti da solo: "Conferma partecipazione" aggiorna solo l'interfaccia e "Contatta i partecipanti" apre una mail da scrivere a mano, invece di mandare un rifiuto motivato con richiesta di verbale;
 - `/events` non restituisce descrizione e organizzatore, quindi con i dati reali il dettaglio evento è più povero che con i dati di esempio;
-- la CI copre solo la web app, non backend e server MCP;
 - il server MCP in HTTP si protegge con un segreto nell'URL, non con OAuth.
 
 ## Team

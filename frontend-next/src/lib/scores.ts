@@ -1,6 +1,6 @@
 import type { Level, Meeting, Quadrant, Suggestion } from "./types";
 
-// Il backend lavora con voti 1-5, il file del gruppo DB con basso/medio/alto.
+// Il backend lavora con voti 1-5, il calendario della demo con basso/medio/alto.
 export function levelFromScore(score: number): Level {
     if (score <= 2) return "basso";
     if (score < 4) return "medio";
