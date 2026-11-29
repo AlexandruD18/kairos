@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { EventCard } from "@/components/EventCard";
 import { Header } from "@/components/Header";
 import { toDateInput } from "@/lib/dates";
-import { loadMockMeetings } from "@/lib/mock";
+import { DEMO_DATE, loadMockMeetings } from "@/lib/mock";
 
-const meetings = loadMockMeetings();
+const meetings = loadMockMeetings(DEMO_DATE);
 // cerco per titolo e giorno: gli id cambiano se il file dei dati viene rigenerato
 const byId = (title: string, day: string) => meetings.find((m) => m.title === title && toDateInput(m.start) === day)!;
 const card = (key: [string, string]) =>

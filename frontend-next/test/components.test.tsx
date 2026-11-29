@@ -5,9 +5,9 @@ import { EventCard } from "@/components/EventCard";
 import { EventPopover } from "@/components/EventPopover";
 import { Sidebar } from "@/components/Sidebar";
 import { toDateInput } from "@/lib/dates";
-import { loadMockMeetings } from "@/lib/mock";
+import { DEMO_DATE, loadMockMeetings } from "@/lib/mock";
 
-const meetings = loadMockMeetings();
+const meetings = loadMockMeetings(DEMO_DATE);
 // cerco per titolo e giorno: gli id cambiano se il file dei dati viene rigenerato
 const byId = (title: string, day: string) => meetings.find((m) => m.title === title && toDateInput(m.start) === day)!;
 

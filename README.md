@@ -80,7 +80,7 @@ cp .env.example .env.local     # Windows: copy .env.example .env.local
 npm run dev                    # http://localhost:3000
 ```
 
-Usa i dati di esempio inclusi: tre settimane di meeting di un'azienda inventata. Il pulsante "Simula una modifica" fa vedere cosa succede quando Claude sposta un evento.
+Usa i dati di esempio inclusi: 62 meeting di un'azienda inventata, sulla settimana scorsa, quella corrente e la prossima. Le date si spostano da sole, quindi la demo non resta mai vuota. Il pulsante "Simula una modifica" fa vedere cosa succede quando Claude sposta un evento.
 
 ### Tutto il sistema, con Claude
 

@@ -16,7 +16,7 @@ Con `MOCK=true` (default) usa eventi finti in memoria, **scritture comprese**: l
 ## Dati della demo
 
 Con `MOCK=true` il backend usa eventi finti scritti nel codice. Per avere il calendario completo della demo
-(62 meeting dal 16 novembre al 4 dicembre, con orari e durate diverse) aggiungete al `.env`:
+(62 meeting su tre settimane, con orari e durate diverse, spostati in modo che la settimana centrale sia quella corrente) aggiungete al `.env`:
 
 ```
 MOCK_DATA_FILE=./example-data/calendario.json
