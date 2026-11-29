@@ -6,10 +6,11 @@
 ![Node.js 22.13+](https://img.shields.io/badge/node-22.13%2B-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-555)
+[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-blue)](LICENSE)
 
 ![Vista settimanale di Kairos: meeting colorati per quadrante, impact dei prossimi meeting e suggerimenti di Claude](docs/img/kairos-settimana.png)
 
-Progetto nato in un hackathon a novembre 2026, sviluppato in team in pochi giorni.
+Prototipo realizzato in team in una giornata all'hackathon del Town Hall Invernale di Randstad Digital (26 novembre 2026), sulla traccia *Smart Meeting Assistant*: un assistente AI che analizza il calendario, valuta le richieste di riunione e suggerisce cosa fare.
 
 ## Il problema
 
@@ -132,18 +133,19 @@ GitHub Actions esegue typecheck, test e build della web app a ogni pull request 
 
 - la previsione è una media pesata dei voti passati, non un modello addestrato;
 - dei calendari ICS non vengono lette le eccezioni dei meeting ricorrenti;
-- "Conferma partecipazione" aggiorna solo l'interfaccia: il backend non risponde ancora agli inviti;
+- Kairos non accetta e non rifiuta inviti da solo: "Conferma partecipazione" aggiorna solo l'interfaccia e "Contatta i partecipanti" apre una mail da scrivere a mano, invece di mandare un rifiuto motivato con richiesta di verbale;
 - `/events` non restituisce descrizione e organizzatore, quindi con i dati reali il dettaglio evento è più povero che con i dati di esempio;
 - la CI copre solo la web app, non backend e server MCP;
 - il server MCP in HTTP si protegge con un segreto nell'URL, non con OAuth.
 
 ## Team
 
-Kairos è nato come progetto di squadra nel repository [nicolasdeceglie-create/smsa](https://github.com/nicolasdeceglie-create/smsa). Hanno lavorato al codice:
+Kairos è un progetto realizzato in team.
 
-- [Alexandru Mihai Dimofte](https://github.com/AlexandruD18): web app in Next.js, dati della demo, CI
-- [Carlo Picco](https://github.com/piccok8): previsione dei meeting e delega dall'organigramma
-- [Pier77Repeter](https://github.com/Pier77Repeter): test del backend e dati di esempio
-- [Nicolas De Ceglie](https://github.com/nicolasdeceglie-create): repository originale
+Il mio contributo: interfaccia e frontend in Next.js, test dell'intera applicazione.
 
 Persone, aziende e meeting dei dati di esempio sono inventati.
+
+## Licenza
+
+Distribuito con licenza [MIT](LICENSE).
