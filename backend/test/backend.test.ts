@@ -27,7 +27,7 @@ async function postEvent(title: string) {
 
 before(async () => {
   process.env.MOCK = "true";
-  process.env.SMSA_DB_PATH = ":memory:";
+  process.env.KAIROS_DB_PATH = ":memory:";
 
   ({ app } = await import("../src/app.ts"));
   ({ clearAll } = await import("../../db/src/db.ts"));

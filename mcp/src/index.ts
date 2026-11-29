@@ -1,5 +1,5 @@
 // ============================================================
-//  SMSA — Server MCP.
+//  Kairos — Server MCP.
 //   - stdio (questo file):  Claude Desktop sul PC
 //   - HTTP  (src/http.ts):  claude.ai e app Claude sul cellulare, tramite ngrok
 //  Entrambi usano createServer() qui sotto: i tool sono scritti UNA volta sola.
@@ -21,7 +21,7 @@ const TZ = process.env.TIMEZONE ?? "Europe/Rome";
  * (Il corpo non è indentato apposta, per non creare conflitti git con le modifiche ai tool.)
  */
 export function createServer(): McpServer {
-const server = new McpServer({ name: "smsa", version: "0.1.0" });
+const server = new McpServer({ name: "kairos", version: "0.1.0" });
 
 /** Risposta testuale per Claude (JSON compatto e leggibile) */
 function ok(data: unknown) {
@@ -278,5 +278,5 @@ return server;
 if (/index\.(ts|js)$/.test(process.argv[1] ?? "")) {
   const transport = new StdioServerTransport();
   await createServer().connect(transport);
-  console.error("SMSA MCP server avviato (stdio)");
+  console.error("Kairos MCP server avviato (stdio)");
 }

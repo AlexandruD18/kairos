@@ -1,5 +1,5 @@
 // ============================================================
-//  SMSA Backend — API REST usate da MCP server e frontend.
+//  Kairos Backend — API REST usate da MCP server e frontend.
 // ============================================================
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";

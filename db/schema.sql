@@ -1,5 +1,5 @@
 -- ============================================================
---  Schema SQLite di SMSA
+--  Schema SQLite di Kairos
 -- ============================================================
 
 -- Copia "fotografata" degli eventi valutati.
