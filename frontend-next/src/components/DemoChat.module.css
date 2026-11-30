@@ -1,0 +1,608 @@
+/*
+ * Demo guidata: avviso (fisso, è un'informazione onesta e non va scrollata via),
+ * conversazione che scorre, domanda successiva in fondo.
+ * Scala: testo 11 / 12 / 13 / 16, spaziature in multipli di 4.
+ */
+.demo {
+    /* contenitore delle etichette .srOnly: senza, allungano la pagina */
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---- avviso e avanzamento ---- */
+.notice {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+}
+
+.notice svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.progress {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-strong);
+    white-space: nowrap;
+}
+
+.progress ol {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.progress li {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color 0.3s;
+}
+
+.progress li[data-done="true"] {
+    background: var(--blue);
+}
+
+/* ---- conversazione ---- */
+.log {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    overscroll-behavior: contain;
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.intro h2,
+.end h2 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.intro p,
+.end p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted-strong);
+}
+
+.plan {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted-strong);
+}
+
+.plan li::marker {
+    font-weight: 700;
+    color: var(--blue-strong);
+}
+
+/* dopo l'avvio resta un titolo piccolo, come intestazione della conversazione */
+.logTitle {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.turn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.user {
+    align-self: flex-end;
+    max-width: 88%;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    line-height: 20px;
+    animation: appear 0.25s ease-out;
+}
+
+/* i tool sono "dietro le quinte": tono più basso della risposta */
+.tools {
+    padding: 0 0 0 12px;
+    border-left: 2px solid var(--blue-tint);
+    animation: appear 0.25s ease-out;
+}
+
+.toolsLabel {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.tools ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tools li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 0 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+}
+
+.tools code {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+}
+
+.typing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--blue);
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.reply {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 16px 4px;
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 20px;
+    animation: appear 0.25s ease-out;
+}
+
+.author {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.reply p {
+    margin: 0;
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    margin: 4px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.items li {
+    position: relative;
+    padding-left: 12px;
+}
+
+/* pallino del tono: il significato è sempre ripetuto a parole nel testo */
+.items li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--q-unrated);
+}
+
+.items li[data-tone="good"]::before {
+    background: var(--good);
+}
+
+.items li[data-tone="mid"]::before {
+    background: var(--mid);
+}
+
+.items li[data-tone="bad"]::before {
+    background: var(--bad);
+}
+
+/* suggerimenti: gli stessi colori della legenda del calendario */
+.items li[data-quadrant="keep"]::before {
+    background: var(--q-keep);
+}
+
+.items li[data-quadrant="optimize"]::before {
+    background: var(--q-optimize);
+}
+
+.items li[data-quadrant="shorten"]::before {
+    background: var(--q-shorten);
+}
+
+.items li[data-quadrant="drop"]::before {
+    background: var(--q-drop);
+}
+
+.items button,
+.itemBody {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% + 8px);
+    min-height: 44px;
+    margin-left: -4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    text-align: left;
+}
+
+.items button:hover {
+    background: var(--blue-tint);
+}
+
+.itemText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.itemHead strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.itemMeta {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+}
+
+.itemArrow {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--blue-strong);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.5;
+}
+
+.items button:hover .itemArrow,
+.items button:focus-visible .itemArrow {
+    opacity: 1;
+}
+
+.hint {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+}
+
+/* cosa è cambiato nel calendario, in una riga: si legge anche senza guardare a sinistra */
+.change {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px !important;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: inset 3px 0 0 var(--navy);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.changeLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* su desktop il calendario è già accanto alla chat */
+.calLink {
+    display: none;
+}
+
+.end {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--good-border);
+    border-radius: 12px;
+    background: var(--today);
+}
+
+.end h2:focus {
+    outline: none;
+}
+
+.end h2:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+/* ---- domanda successiva ---- */
+.composer {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+}
+
+.nextLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* tutta la riga è il pulsante: niente finto campo di testo accanto a un bersaglio piccolo */
+.ask {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 8px 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    text-align: left;
+}
+
+.ask:hover {
+    border-color: var(--blue);
+}
+
+.ask[aria-disabled="true"] {
+    cursor: progress;
+    border-color: var(--border);
+}
+
+.question {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.waiting {
+    color: var(--muted);
+}
+
+.sendIcon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--blue);
+    color: #fff;
+}
+
+.ask:hover .sendIcon {
+    background: var(--blue-strong);
+}
+
+.ask[aria-disabled="true"] .sendIcon {
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+}
+
+.sendIcon svg,
+.primary svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+    animation: spin 0.8s linear infinite;
+}
+
+.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.primary:hover {
+    background: var(--blue-strong);
+}
+
+.intro .primary {
+    align-self: stretch;
+}
+
+.endLinks {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* azioni secondarie: testo sottolineato, bersaglio da 44 px, lontane dal pulsante di invio */
+.link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    color: var(--muted-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.endLinks .link:last-child {
+    margin-left: auto;
+}
+
+.link:hover {
+    color: var(--text);
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* tablet e telefono: il pannello sta sopra il calendario e non deve occupare tutto lo schermo */
+@media (max-width: 900px) {
+    .demo {
+        flex: none;
+    }
+
+    /* solo a demo avviata: l'introduzione deve vedersi intera */
+    .logActive {
+        max-height: 40vh;
+    }
+
+    .calLink {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        margin-top: 8px;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--blue-strong);
+    }
+}

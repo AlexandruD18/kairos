@@ -5,8 +5,8 @@ import { diffMeetings } from "@/lib/activity";
 import { deleteMeeting, fetchSnapshot, updateMeeting } from "@/lib/api";
 import { fmtDayShort, fmtTime } from "@/lib/dates";
 import { loadMockMeetings } from "@/lib/mock";
-import { suggestionsFrom } from "@/lib/scores";
-import type { ActivityItem, Meeting, MeetingPatch, SourceStatus, Suggestion } from "@/lib/types";
+import { LEVEL_LABEL, suggestionsFrom } from "@/lib/scores";
+import type { ActivityItem, Ghost, Level, Meeting, MeetingPatch, SourceStatus, Suggestion } from "@/lib/types";
 
 const SOURCE = process.env.NEXT_PUBLIC_DATA_SOURCE === "api" ? "api" : "mock";
 const POLL_MS = 3000;
@@ -17,6 +17,10 @@ export function useMeetings(from: Date, to: Date) {
     const [apiSuggestions, setApiSuggestions] = useState<Suggestion[]>([]);
     const [activity, setActivity] = useState<ActivityItem[]>([]);
     const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
+    /** meeting evidenziati dalla demo guidata (senza la scritta "Modificato da Claude") */
+    const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
+    /** tracce dei meeting tolti o spostati da Claude, fino al passo successivo della demo */
+    const [ghosts, setGhosts] = useState<Ghost[]>([]);
     const [status, setStatus] = useState<SourceStatus>({
         source: SOURCE,
         online: SOURCE === "mock",
@@ -131,7 +135,102 @@ export function useMeetings(from: Date, to: Date) {
         ]);
     }, [meetings, record]);
 
+    // ---------- demo guidata (solo modalità mock) ----------
+
+    /** Evidenzia i meeting indicati; con una lista vuota toglie anche le tracce del passo precedente */
+    const highlight = useCallback((ids: string[]) => {
+        setHighlightIds(new Set(ids));
+        if (!ids.length) setGhosts([]);
+    }, []);
+
+    /** Voto dato da Claude con rate_meeting */
+    const rate = useCallback(
+        (id: string, utilita: Level, effort: Level) => {
+            const target = meetings.find((m) => m.id === id);
+            if (!target) return;
+            setMeetings((list) => list.map((m) => (m.id === id ? { ...m, utilita, effort, impact: null } : m)));
+            record([
+                {
+                    id: `${id}-valutato-${Date.now()}`,
+                    meetingId: id,
+                    at: new Date(),
+                    verb: "valutato",
+                    meetingTitle: target.title,
+                    detail: `con utilità ${LEVEL_LABEL.utilita[utilita]} ed effort ${LEVEL_LABEL.effort[effort]}`,
+                },
+            ]);
+        },
+        [meetings, record]
+    );
+
+    /** Eliminazione fatta da Claude: a differenza di remove() finisce in "Attività di Claude" */
+    const removeByClaude = useCallback(
+        (id: string) => {
+            const target = meetings.find((m) => m.id === id);
+            if (!target) return;
+            setMeetings((list) => list.filter((m) => m.id !== id));
+            setGhosts([{ id, title: target.title, start: target.start, end: target.end, label: "Tolto da Claude" }]);
+            setActivity((a) => [
+                { id: `${id}-eliminato-${Date.now()}`, meetingId: id, at: new Date(), verb: "eliminato", meetingTitle: target.title, detail: `di ${fmtDayShort(target.start)}` },
+                ...a,
+            ].slice(0, 6));
+        },
+        [meetings]
+    );
+
+    /** Spostamento fatto da Claude con update_event */
+    const moveByClaude = useCallback(
+        (id: string, start: Date, end: Date) => {
+            const target = meetings.find((m) => m.id === id);
+            if (!target) return;
+            setMeetings((list) => list.map((m) => (m.id === id ? { ...m, start, end } : m)));
+            const sameDay = start.toDateString() === target.start.toDateString();
+            setGhosts([
+                {
+                    id,
+                    title: target.title,
+                    start: target.start,
+                    end: target.end,
+                    label: `Spostato ${sameDay ? "alle" : `a ${fmtDayShort(start)} alle`} ${fmtTime(start)}`,
+                },
+            ]);
+            record([
+                {
+                    id: `${id}-spostato-${Date.now()}`,
+                    meetingId: id,
+                    at: new Date(),
+                    verb: "spostato",
+                    meetingTitle: target.title,
+                    detail: `a ${fmtDayShort(start)} alle ${fmtTime(start)}`,
+                },
+            ]);
+        },
+        [meetings, record]
+    );
+
+    /** Ricomincia la demo dai dati iniziali */
+    const reset = useCallback(() => {
+        setMeetings(loadMockMeetings());
+        setActivity([]);
+        setFlashIds(new Set());
+        setHighlightIds(new Set());
+        setGhosts([]);
+    }, []);
+
     const suggestions = SOURCE === "api" ? apiSuggestions : suggestionsFrom(meetings);
 
-    return { meetings, suggestions, activity, flashIds, status, remove, update, confirm, simulateClaude };
+    return {
+        meetings,
+        suggestions,
+        activity,
+        flashIds,
+        highlightIds,
+        ghosts,
+        status,
+        remove,
+        update,
+        confirm,
+        simulateClaude,
+        demo: { highlight, rate, remove: removeByClaude, move: moveByClaude, reset },
+    };
 }

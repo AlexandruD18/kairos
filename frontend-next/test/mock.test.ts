@@ -82,3 +82,20 @@ describe("dati della demo spostati sulla settimana corrente", () => {
         });
     });
 });
+
+describe("dati della demo coerenti con il momento in cui si apre la pagina", () => {
+    const now = new Date(2026, 10, 30, 14, 0); // lunedì pomeriggio
+    const list = loadMockMeetings(now);
+
+    it("i meeting futuri hanno l'impact e nessun voto, anche se nel file erano già valutati", () => {
+        const future = list.filter((m) => m.end > now);
+        expect(future.length).toBeGreaterThan(0);
+        expect(future.every((m) => m.utilita === null && m.effort === null && m.impact !== null)).toBe(true);
+    });
+
+    it("i meeting passati non hanno impact e non sono più da confermare", () => {
+        const past = list.filter((m) => m.end <= now);
+        expect(past.length).toBeGreaterThan(0);
+        expect(past.every((m) => m.impact === null && m.myResponse !== "needsAction")).toBe(true);
+    });
+});

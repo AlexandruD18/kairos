@@ -86,7 +86,7 @@ describe("impact", () => {
         expect(impactVerdict(10).short).toBe("vale la pena");
         expect(impactVerdict(7).tone).toBe("good");
         expect(impactVerdict(6).tone).toBe("mid");
-        expect(impactVerdict(4).short).toBe("valuta");
+        expect(impactVerdict(4).short).toBe("delegabile");
         expect(impactVerdict(3).tone).toBe("bad");
         expect(impactVerdict(0).short).toBe("puoi saltarlo");
     });
@@ -104,7 +104,7 @@ describe("suggestionsFrom", () => {
         const tips = suggestionsFrom(list);
         expect(tips.map((t) => t.quadrant)).toEqual(["drop", "shorten", "optimize"]);
         expect(tips[0].title).toBe("Allineamento Cross-Funzionale");
-        expect(tips[0].text).toContain("2 volte");
+        expect(tips[0].count).toBe(2);
     });
 
     it("ignora i meeting non valutati", () => {

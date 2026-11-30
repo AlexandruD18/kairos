@@ -9,6 +9,12 @@
     gap: 12px;
 }
 
+/* dentro SidePanel la larghezza la decide il contenitore */
+.embedded {
+    flex: 1 1 auto;
+    max-width: none;
+}
+
 .side h2 {
     font-family: var(--font-title);
     font-size: 14px;
@@ -345,4 +351,9 @@
     .card {
         gap: 5px;
     }
+}
+
+.times {
+    font-weight: 500;
+    color: var(--muted);
 }

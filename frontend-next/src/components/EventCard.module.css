@@ -30,6 +30,24 @@
     border-color: #93b4f5;
 }
 
+/* evidenziato dalla demo guidata: anello blu, senza la scritta "Modificato da Claude" */
+/* evidenziato dalla demo: sfondo azzurro e bordo navy, mai un outline (quello è il focus) */
+.highlighted {
+    z-index: 2;
+    overflow: visible;
+    background: var(--blue-tint);
+    border-color: var(--navy);
+    box-shadow: inset 0 3px 0 var(--stripe), 0 0 0 1px var(--navy), 0 3px 8px rgba(11, 27, 51, 0.16);
+    animation: ring 1.2s ease-out 2;
+}
+
+/* spotlight: gli altri meeting restano leggibili (testo sopra 4.5:1) ma in secondo piano */
+.dimmed {
+    opacity: 0.72;
+    filter: grayscale(1);
+    transition: opacity 0.2s, filter 0.2s;
+}
+
 .selected {
     outline: 3px solid var(--navy);
     outline-offset: 1px;
@@ -121,9 +139,24 @@
 }
 
 .dot {
-    width: 9px;
-    height: 9px;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
     border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.unrated {
+    color: var(--muted-strong);
+    box-shadow: inset 0 0 0 1px var(--q-unrated);
+}
+
+.mini[data-tone="none"] {
+    color: var(--muted-strong);
+    box-shadow: inset 0 0 0 1px var(--q-unrated);
 }
 
 .mini {
@@ -318,4 +351,38 @@
         padding-left: 5px;
         padding-right: 5px;
     }
+}
+
+.citedBadge {
+    background: var(--navy);
+}
+
+/* traccia di un meeting tolto o spostato dalla demo */
+.ghost {
+    position: relative;
+    z-index: 0;
+    margin: 1px 0 2px;
+    padding: 6px 8px;
+    border: 1.5px dashed var(--q-drop);
+    border-radius: 8px;
+    background: repeating-linear-gradient(-45deg, #fff, #fff 6px, #fdf2f2 6px, #fdf2f2 12px);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ghost s {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+    color: var(--muted-strong);
+}
+
+.ghost span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+    color: #991b1b;
 }

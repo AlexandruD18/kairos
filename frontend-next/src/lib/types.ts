@@ -43,6 +43,8 @@ export interface Suggestion {
     title: string;
     quadrant: Quadrant;
     text: string;
+    /** quante volte è stato valutato un meeting con questo titolo */
+    count?: number;
 }
 
 /** "Ha <verb> <meetingTitle> <detail>", es. "Ha spostato Daily a ven 27 alle 12:30" */
@@ -61,4 +63,13 @@ export interface SourceStatus {
     backendMock: boolean;
     updatedAt: Date | null;
     error: string | null;
+}
+
+/** Traccia lasciata nel calendario dalla demo: dove c'era un meeting tolto o spostato da Claude */
+export interface Ghost {
+    id: string;
+    title: string;
+    start: Date;
+    end: Date;
+    label: string;
 }

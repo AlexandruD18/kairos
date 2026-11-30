@@ -2,8 +2,9 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { addDays, dayIndex, fmtTime, hours, sameDay } from "@/lib/dates";
-import type { Meeting } from "@/lib/types";
+import type { Ghost, Meeting } from "@/lib/types";
 import { EventCard } from "./EventCard";
+import cardStyles from "./EventCard.module.css";
 import styles from "./WeekCalendar.module.css";
 
 const DAY_NAMES = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"];
@@ -14,6 +15,8 @@ interface Props {
     now: Date;
     selectedId: string | null;
     flashIds: Set<string>;
+    highlightIds?: Set<string>;
+    ghosts?: Ghost[];
     onSelect: (id: string) => void;
     renderPopover: (m: Meeting, placement: CSSProperties) => ReactNode;
 }
@@ -57,7 +60,8 @@ function lanes(list: Meeting[]): Map<string, { lane: number; of: number }> {
     return result;
 }
 
-export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, onSelect, renderPopover }: Props) {
+export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, highlightIds, ghosts = [], onSelect, renderPopover }: Props) {
+    const spotlight = (highlightIds?.size ?? 0) > 0;
     const week = meetings.filter((m) => {
         const d = dayIndex(weekStart, m.start);
         return d >= 0 && d < 7;
@@ -109,6 +113,10 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, o
                 <span>
                     <i style={{ background: "var(--q-drop)" }} />
                     Da eliminare
+                </span>
+                <span>
+                    <i style={{ background: "var(--q-unrated)" }} />
+                    Da valutare
                 </span>
                 <span>
                     <i className={styles.dashed} />
@@ -163,6 +171,9 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, o
                                 meeting={m}
                                 selected={m.id === selectedId}
                                 flashing={flashIds.has(m.id)}
+                                highlighted={highlightIds?.has(m.id) ?? false}
+                                dimmed={spotlight}
+                                past={m.end <= now}
                                 onOpen={() => onSelect(m.id)}
                                 style={{
                                     gridColumn: dayIndex(weekStart, m.start) + 2,
@@ -173,6 +184,26 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, o
                             />
                         );
                     })}
+                    {ghosts
+                        .filter((g) => {
+                            const d = dayIndex(weekStart, g.start);
+                            return d >= 0 && d < 7;
+                        })
+                        .map((g) => (
+                            <div
+                                key={`ghost-${g.id}`}
+                                className={cardStyles.ghost}
+                                style={{
+                                    gridColumn: dayIndex(weekStart, g.start) + 2,
+                                    gridRow: `${rowOf(g.start)} / ${Math.max(rowOf(g.end), rowOf(g.start) + 1)}`,
+                                    marginLeft: "3px",
+                                    width: "calc(100% - 7px)",
+                                }}
+                            >
+                                <s>{g.title}</s>
+                                <span>{g.label}</span>
+                            </div>
+                        ))}
                     {popover}
                 </div>
             </div>
