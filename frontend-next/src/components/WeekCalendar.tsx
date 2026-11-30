@@ -160,6 +160,7 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, h
                         <div
                             className={styles.now}
                             style={{ gridColumn: todayIdx + 2, gridRow: rowOf(now) }}
+                            role="img"
                             aria-label={`Ora attuale ${fmtTime(now)}`}
                         />
                     )}

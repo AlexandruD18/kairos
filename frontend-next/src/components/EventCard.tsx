@@ -67,27 +67,28 @@ export function EventCard({ meeting: m, style, selected, flashing, highlighted =
             onClick={onOpen}
             data-meeting-id={m.id}
             title={tooltip}
-            aria-label={[
-                m.title,
-                weekday.format(m.start),
-                fmtTime(m.start),
-                quadrant && QUADRANT_LABEL[quadrant].toLowerCase(),
-                toRate && "da valutare",
-                highlighted && "citato da Claude",
-                flashing && "modificato da Claude",
-            ]
-                .filter(Boolean)
-                .join(", ")}
         >
+            {/*
+             * Niente aria-label: il nome accessibile parte dal testo visibile (WCAG 2.5.3).
+             * Giorno e categoria, che a schermo si capiscono da colonna e colore, arrivano
+             * agli screen reader da questo testo nascosto.
+             */}
             <span className={styles.body}>
                 <span className={styles.title}>
                     {m.readonly && (
-                        <svg className={styles.lock} viewBox="0 0 24 24" aria-label="Sola lettura">
+                        <svg className={styles.lock} viewBox="0 0 24 24" role="img" aria-label="Sola lettura">
                             <rect x="5" y="11" width="14" height="10" rx="2" />
                             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                         </svg>
                     )}
                     {m.title}
+                </span>
+                <span className={styles.srOnly}>
+                    {[weekday.format(m.start), quadrant && QUADRANT_LABEL[quadrant].toLowerCase(), toRate && "da valutare"]
+                        .filter(Boolean)
+                        .map((s) => `, ${s}`)
+                        .join("")}
+                    ,
                 </span>
 
                 {u && e && (
@@ -117,10 +118,10 @@ export function EventCard({ meeting: m, style, selected, flashing, highlighted =
 
                 {toRate && (
                     <>
-                        <span className={styles.scores} data-size="long">
+                        <span className={styles.scores} data-size="long" aria-hidden="true">
                             <span className={`${styles.chip} ${styles.unrated}`}>Da valutare</span>
                         </span>
-                        <span className={styles.scores} data-size="short">
+                        <span className={styles.scores} data-size="short" aria-hidden="true">
                             <span className={`${styles.chip} ${styles.unrated}`}>Da valutare</span>
                         </span>
                     </>

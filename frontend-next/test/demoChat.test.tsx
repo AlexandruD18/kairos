@@ -145,11 +145,10 @@ describe("EventCard nella demo", () => {
         expect(screen.getByRole("button", { name: /da valutare/ })).toBeInTheDocument();
     });
 
-    it("il nome accessibile dice giorno, ora, categoria e se Claude l'ha citato", () => {
+    it("il nome accessibile parte dal testo visibile e aggiunge giorno e stato (WCAG 2.5.3)", () => {
         render(<EventCard meeting={meeting} style={{}} selected={false} flashing={false} highlighted past onOpen={() => {}} />);
-        const name = screen.getByRole("button").getAttribute("aria-label")!;
-        expect(name).toMatch(/lunedì \d+/);
-        expect(name).toContain("citato da Claude");
+        const button = screen.getByRole("button", { name: new RegExp(`^${meeting.title}, lunedì \\d+.*Citato da Claude$`) });
+        expect(button).not.toHaveAttribute("aria-label");
         expect(screen.getByText("Citato da Claude")).toBeInTheDocument();
     });
 });
