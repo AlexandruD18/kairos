@@ -85,7 +85,8 @@
 }
 
 .isToday .dayNum {
-    background: var(--green);
+    /* verde scuro: testo bianco a 5:1 */
+    background: var(--green-strong);
     color: #fff;
 }
 

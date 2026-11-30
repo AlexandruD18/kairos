@@ -120,7 +120,7 @@ function Home() {
                 onNext={() => goToWeek(addDays(weekStart, 7))}
                 onToday={() => goToWeek(startOfWeek(new Date()))}
             />
-            <div className={styles.body}>
+            <main className={styles.body}>
                 <WeekCalendar
                     weekStart={weekStart}
                     meetings={meetings}
@@ -168,7 +168,7 @@ function Home() {
                 ) : (
                     sidebar(false)
                 )}
-            </div>
+            </main>
         </div>
     );
 }
