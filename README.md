@@ -9,6 +9,8 @@
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-555)
 [![Licenza MIT](https://img.shields.io/badge/licenza-MIT-blue)](LICENSE)
 
+**[Prova la demo online →](https://kairos-meetings.vercel.app)** Un minuto, nel browser, senza account né chiavi.
+
 ![Vista settimanale di Kairos: meeting colorati per quadrante, impact dei prossimi meeting e suggerimenti di Claude](docs/img/kairos-settimana.png)
 
 Prototipo realizzato in team in una giornata all'hackathon del Town Hall Invernale di Randstad Digital (26 novembre 2026), sulla traccia *Smart Meeting Assistant*: un assistente AI che analizza il calendario, valuta le richieste di riunione e suggerisce cosa fare.
@@ -74,6 +76,8 @@ Alcune scelte:
 Serve **Node.js 22.13 o superiore**, per SQLite integrato.
 
 ### La demo guidata (un minuto, senza chiavi)
+
+È online su **[kairos-meetings.vercel.app](https://kairos-meetings.vercel.app)**. Per aprirla in locale:
 
 ```bash
 cd frontend-next
@@ -141,6 +145,15 @@ npm run typecheck               # in ogni cartella
 ```
 
 GitHub Actions ha due workflow: typecheck, test e build della web app quando cambiano `frontend-next/` o `shared/`; typecheck di database, backend e server MCP più i test del backend quando cambiano `db/`, `backend/`, `mcp/` o `shared/`. Dependabot propone ogni settimana gli aggiornamenti delle dipendenze.
+
+## Deploy
+
+La demo online è la web app di `frontend-next/` pubblicata su Vercel, con i dati di esempio: nessuna variabile d'ambiente e nessun backend. Il progetto Vercel è collegato a questo repository:
+
+- ogni push su `main` va in produzione su [kairos-meetings.vercel.app](https://kairos-meetings.vercel.app);
+- ogni pull request riceve un'anteprima con il suo indirizzo.
+
+Impostazioni del progetto: Root Directory `frontend-next`, framework Next.js, Node.js 22. Backend e server MCP non vanno online: girano sul tuo computer, perché leggono e scrivono il tuo calendario.
 
 ## Limiti noti
 
