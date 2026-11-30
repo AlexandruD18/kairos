@@ -8,7 +8,8 @@ Cosa c'è:
 - sui meeting futuri l'**impact** da 0 a 10, cioè quanto vale la pena andarci;
 - al clic su un evento, un riquadro con descrizione, partecipanti, voti e le azioni: modifica, contatta i partecipanti (apre la mail), elimina, conferma la partecipazione;
 - a destra: le ultime modifiche fatte da Claude, i prossimi meeting ordinati per data con il loro impact e i suggerimenti calcolati dai meeting già valutati;
-- quando Claude crea, sposta o cancella un meeting, l'evento lampeggia e compare nel pannello "Attività di Claude".
+- quando Claude crea, sposta o cancella un meeting, l'evento lampeggia e compare nel pannello "Attività di Claude";
+- con i dati di esempio (`mock`), una **demo guidata** nella scheda "Demo con Claude": cinque domande pronte, i tool del server MCP che Claude userebbe e una risposta ricostruita, mentre il calendario cambia davvero (evidenzia, vota, elimina, sposta). La logica dei passi è in `src/lib/demo.ts` e si calcola sui dati del momento, quindi funziona in qualsiasi giorno.
 
 ## Avvio
 
@@ -69,6 +70,8 @@ Vitest con Testing Library, in `test/`:
 | `mock.test.ts` | dati della demo: tre settimane piene, spostate sulla settimana corrente senza cambiare giorni e orari, durate da 30 minuti a 2 ore, nessuna sovrapposizione, voti sui passati e impact sui futuri |
 | `components.test.tsx` | blocco evento, riquadro di dettaglio con le azioni, pannello laterale |
 | `useMeetings.test.ts` | conferma, elimina, modifica e simulazione di Claude |
+| `demo.test.ts` | i cinque passi della demo in giorni diversi (anche con l'ora legale), tool con i nomi veri, spostamento senza sovrapposizioni |
+| `demoChat.test.tsx` | chat della demo dall'inizio alla fine, schede con la tastiera, stato "Da valutare" |
 
 La CI (`.github/workflows/frontend-next.yml`) lancia typecheck, test e build a ogni pull request che tocca `frontend-next/` o `shared/`.
 
@@ -97,9 +100,9 @@ La UI ragiona sempre in basso / medio / alto e in impact 0-10. Le conversioni so
 ```
 src/
   app/          layout, pagina e stili globali
-  components/   Header, WeekCalendar, EventCard, EventPopover, Sidebar
+  components/   Header, WeekCalendar, EventCard, EventPopover, Sidebar, SidePanel, DemoChat
   hooks/        useMeetings: dati, polling, confronto per il lampeggio, azioni
-  lib/          tipi, date, punteggi, client del backend, dati mock
+  lib/          tipi, date, punteggi, client del backend, dati mock, passi della demo
   data/         calendario.json della demo
 ```
 
