@@ -35,10 +35,43 @@ function Home() {
     // dal backend chiedo la settimana visibile più le due successive, per la lista dell'impact
     const from = weekStart < startOfWeek(now) ? weekStart : startOfWeek(now);
     const to = addDays(weekStart > startOfWeek(now) ? weekStart : startOfWeek(now), 21);
-    const { meetings, suggestions, activity, flashIds, highlightIds, ghosts, status, remove, update, confirm, simulateClaude, demo } =
+    const { meetings, suggestions, activity, flashIds, highlightIds, ghosts, status, remove, restore, update, confirm, simulateClaude, demo } =
         useMeetings(from, to);
     /** il titolo della settimana lampeggia quando la demo cambia settimana */
     const [weekChanged, setWeekChanged] = useState(0);
+    /** avviso in basso dopo un'eliminazione, con "Annulla" quando si può */
+    const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+
+    useEffect(() => {
+        if (!toast) return;
+        const id = setTimeout(() => setToast(null), 6000);
+        return () => clearTimeout(id);
+    }, [toast]);
+
+    /** Chiude il riquadro e riporta il focus sul blocco da cui era partito */
+    const closePopover = () => {
+        const id = selectedId;
+        setSelectedId(null);
+        if (!id) return;
+        requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>(`[data-meeting-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+        );
+    };
+
+    const deleteMeeting = async (m: Meeting) => {
+        await remove(m.id);
+        setSelectedId(null);
+        setToast({
+            text: `«${m.title}» eliminato`,
+            undo: status.source === "mock" ? () => restore(m) : undefined,
+        });
+    };
+
+    /** Dopo il salvataggio il calendario mostra la settimana del nuovo orario */
+    const saveMeeting = async (m: Meeting, patch: { title?: string; start?: string; end?: string }) => {
+        await update(m.id, patch);
+        if (patch.start) setWeekStart(startOfWeek(new Date(patch.start)));
+    };
 
     const upcoming = useMemo(
         () =>
@@ -135,13 +168,11 @@ function Home() {
                             key={m.id}
                             meeting={m}
                             placement={placement}
-                            onClose={() => setSelectedId(null)}
-                            onDelete={async () => {
-                                await remove(m.id);
-                                setSelectedId(null);
-                            }}
+                            onClose={closePopover}
+                            onDelete={() => deleteMeeting(m)}
                             onConfirm={() => confirm(m.id)}
-                            onSave={(patch) => update(m.id, patch)}
+                            onSave={(patch) => saveMeeting(m, patch)}
+                            demoData={status.source === "mock"}
                         />
                     )}
                 />
@@ -169,6 +200,28 @@ function Home() {
                     sidebar(false)
                 )}
             </main>
+            <div className={styles.toastArea} role="status" aria-live="polite">
+                {toast && (
+                    <div className={styles.toast}>
+                        <span>{toast.text}</span>
+                        {toast.undo && (
+                            <button
+                                onClick={() => {
+                                    toast.undo?.();
+                                    setToast(null);
+                                }}
+                            >
+                                Annulla
+                            </button>
+                        )}
+                        <button className={styles.toastClose} onClick={() => setToast(null)} aria-label="Chiudi l'avviso">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                                <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

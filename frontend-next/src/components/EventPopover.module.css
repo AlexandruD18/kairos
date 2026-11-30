@@ -210,3 +210,211 @@
     font-size: 13px;
     color: #991b1b;
 }
+
+/* ---------- barra degli strumenti: il pulsante della modalità aperta resta acceso ---------- */
+.toolbar .active {
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+}
+
+/* ---------- modifica, mail, eliminazione ---------- */
+.formTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.form textarea {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #c9d6e8;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--text);
+    resize: vertical;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 0;
+    border-color: var(--blue);
+}
+
+.field {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+}
+
+.fieldLabel {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-strong);
+}
+
+.recipients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recipients li {
+    max-width: 100%;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #c9d6e8;
+    font-size: 12px;
+    line-height: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* modelli del messaggio: tre scelte sempre visibili */
+.templates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.templates button {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #c9d6e8;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted-strong);
+}
+
+.templates .templateOn {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+a.primary {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.danger {
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 999px;
+    background: #b91c1c;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.danger:hover {
+    background: #991b1b;
+}
+
+.notice {
+    margin: 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--good-fg);
+}
+
+.heading h2:focus {
+    outline: none;
+}
+
+.heading h2:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* il riquadro non esce mai dal calendario: al massimo scorre al suo interno */
+.popover {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    min-height: 0;
+}
+
+.box {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* modifica, mail, conferma: più alto, centrato sull'altezza del calendario */
+.expanded {
+    grid-row: 1 / -1 !important;
+    align-self: center !important;
+}
+
+/* tablet e telefono: il calendario scorre in orizzontale, quindi il riquadro diventa
+   un pannello che sale dal basso, sempre tutto visibile */
+@media (max-width: 1099px) {
+    .popover,
+    .expanded {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        max-height: 88vh;
+        margin: 0;
+    }
+
+    .box {
+        min-width: 0;
+        border-radius: 24px 24px 0 0;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        box-shadow: 0 -12px 36px rgba(11, 27, 51, 0.28);
+        animation: sheetIn 0.22s ease-out;
+    }
+
+    .formRow {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .formActions {
+        flex-wrap: wrap;
+    }
+}
+
+@keyframes sheetIn {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.formActions .primary,
+.formActions .secondary,
+.formActions .danger {
+    white-space: nowrap;
+}

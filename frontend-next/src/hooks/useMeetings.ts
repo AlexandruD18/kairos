@@ -86,6 +86,16 @@ export function useMeetings(from: Date, to: Date) {
         setMeetings((list) => list.filter((m) => m.id !== id));
     }, []);
 
+    /**
+     * Annulla un'eliminazione fatta dall'utente. Solo con i dati di esempio:
+     * con il backend l'evento è già stato cancellato da Google Calendar.
+     */
+    const restore = useCallback((meeting: Meeting) => {
+        if (SOURCE !== "mock") return;
+        deletedByUser.current.delete(meeting.id);
+        setMeetings((list) => (list.some((m) => m.id === meeting.id) ? list : [...list, meeting]));
+    }, []);
+
     const update = useCallback(async (id: string, patch: MeetingPatch) => {
         if (SOURCE === "api") await updateMeeting(id, patch);
         setMeetings((list) =>
@@ -228,6 +238,7 @@ export function useMeetings(from: Date, to: Date) {
         ghosts,
         status,
         remove,
+        restore,
         update,
         confirm,
         simulateClaude,
