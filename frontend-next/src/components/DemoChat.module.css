@@ -582,7 +582,7 @@
 }
 
 /* tablet e telefono: il pannello sta sopra il calendario e non deve occupare tutto lo schermo */
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
     .demo {
         flex: none;
     }

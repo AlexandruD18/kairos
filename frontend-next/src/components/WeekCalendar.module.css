@@ -142,11 +142,16 @@
 }
 
 /* tablet e telefono: i giorni scorrono in orizzontale, le colonne restano leggibili */
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
+    /* altezza fissa per ora (72 px): un meeting di 30 minuti resta leggibile anche sul telefono */
     .calendar {
         flex: none;
-        height: 78vh;
-        min-height: 520px;
+    }
+
+    .grid {
+        flex: none;
+        grid-template-rows: repeat(var(--rows), 18px);
+        background-size: 100% 72px;
     }
 
     .scroller {

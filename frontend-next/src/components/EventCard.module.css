@@ -1,7 +1,21 @@
 /*
- * Il blocco è un "container" della sua stessa misura: le @container query
- * decidono cosa mostrare. Le parti che non entrano vengono nascoste del tutto,
- * mai tagliate a metà.
+ * Blocco di un meeting.
+ *
+ * Il blocco è un "container" della sua stessa misura: le @container query scelgono
+ * cosa mostrare. Regola: ogni parte o entra intera o sparisce, mai tagliata a metà.
+ *
+ * Altezza (cioè durata del meeting):
+ *   ≥ 100 px   titolo fino a 3 righe, etichette, orario
+ *   64-99 px   titolo 2-3 righe ed etichette, niente orario
+ *   44-63 px   riga: titolo su 2 righe a sinistra, pallini a destra
+ *   < 44 px    riga: titolo su una riga e pallini
+ * Larghezza:
+ *   ≥ 190 px   etichette lunghe ("Utilità · alta")
+ *   120-189    etichette corte ("U alta")
+ *   < 120 px   pallini con la lettera (A/M/B) o il numero dell'impact
+ *
+ * Spazi: 4 px dalle linee della colonna (in WeekCalendar.tsx), 8 px di padding
+ * interno; mai testo attaccato ai bordi.
  */
 .event {
     container: ev / size;
@@ -9,19 +23,20 @@
     z-index: 1;
     display: block;
     min-width: 0;
-    margin: 1px 0 2px;
+    margin: 2px 0;
     padding: 0;
     border-radius: 8px;
     text-align: left;
     color: var(--text);
     background: #fff;
     border: 1px solid #d6e0ee;
-    box-shadow: inset 0 3px 0 var(--stripe), 0 1px 2px rgba(11, 27, 51, 0.08);
+    box-shadow: inset 0 3px 0 var(--stripe), 0 1px 2px rgba(11, 27, 51, 0.06);
     overflow: hidden;
+    transition: box-shadow 0.15s;
 }
 
 .event:hover {
-    box-shadow: inset 0 3px 0 var(--stripe), 0 3px 8px rgba(11, 27, 51, 0.16);
+    box-shadow: inset 0 3px 0 var(--stripe), 0 4px 12px rgba(11, 27, 51, 0.14);
     z-index: 2;
 }
 
@@ -30,14 +45,13 @@
     border-color: #93b4f5;
 }
 
-/* evidenziato dalla demo guidata: anello blu, senza la scritta "Modificato da Claude" */
 /* evidenziato dalla demo: sfondo azzurro e bordo navy, mai un outline (quello è il focus) */
 .highlighted {
     z-index: 2;
     overflow: visible;
     background: var(--blue-tint);
     border-color: var(--navy);
-    box-shadow: inset 0 3px 0 var(--stripe), 0 0 0 1px var(--navy), 0 3px 8px rgba(11, 27, 51, 0.16);
+    box-shadow: inset 0 3px 0 var(--stripe), 0 0 0 1px var(--navy), 0 4px 12px rgba(11, 27, 51, 0.16);
     animation: ring 1.2s ease-out 2;
 }
 
@@ -58,13 +72,15 @@
     overflow: visible;
 }
 
+/* il contenuto taglia sempre dentro il blocco, anche quando il blocco lascia uscire i badge */
 .body {
     display: flex;
     flex-direction: column;
     gap: 4px;
     height: 100%;
-    padding: 7px 8px 5px;
     min-width: 0;
+    padding: 8px 8px 6px;
+    overflow: hidden;
 }
 
 .title {
@@ -72,11 +88,13 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    flex: none;
     font-size: 12px;
     font-weight: 700;
     line-height: 15px;
+    /* parole intere a capo; una parola si spezza solo se da sola non entra nella riga */
+    word-break: normal;
     overflow-wrap: break-word;
-    flex: none;
 }
 
 .lock {
@@ -92,9 +110,10 @@
 
 .scores {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 4px;
     flex: none;
+    min-width: 0;
 }
 
 .scores[data-size="short"],
@@ -103,9 +122,10 @@
 }
 
 .chip {
+    flex: none;
     font-size: 10px;
     font-weight: 600;
-    line-height: 15px;
+    line-height: 16px;
     padding: 0 6px;
     border-radius: 999px;
     white-space: nowrap;
@@ -131,43 +151,52 @@
     box-shadow: inset 0 0 0 1px #93b4f5;
 }
 
+.unrated {
+    color: var(--muted-strong);
+    box-shadow: inset 0 0 0 1px var(--q-unrated);
+}
+
 .time {
+    flex: none;
     font-size: 11px;
     line-height: 14px;
     color: var(--muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dots {
+    flex: none;
+    gap: 4px;
+    align-items: center;
 }
 
 .dot {
     display: grid;
     place-items: center;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 999px;
     font-size: 9px;
     font-weight: 700;
     line-height: 1;
 }
 
-.unrated {
-    color: var(--muted-strong);
-    box-shadow: inset 0 0 0 1px var(--q-unrated);
-}
-
-.mini[data-tone="none"] {
-    color: var(--muted-strong);
-    box-shadow: inset 0 0 0 1px var(--q-unrated);
-}
-
 .mini {
-    min-width: 18px;
+    min-width: 20px;
     height: 16px;
-    padding: 0 4px;
+    padding: 0 5px;
     border-radius: 999px;
     font-size: 10px;
     font-weight: 700;
     line-height: 16px;
     text-align: center;
+}
+
+.mini[data-tone="none"] {
+    color: var(--muted-strong);
+    box-shadow: inset 0 0 0 1px var(--q-unrated);
 }
 
 .dot[data-tone="good"],
@@ -191,18 +220,25 @@
 .flashBadge {
     position: absolute;
     top: -10px;
-    right: 6px;
+    right: 8px;
+    z-index: 1;
     font-size: 10px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: var(--green);
     color: #fff;
     white-space: nowrap;
 }
 
-/* colonna stretta: etichette corte "U alta", "E basso" */
-@container ev (max-width: 170px) {
+.citedBadge {
+    background: var(--navy);
+}
+
+/* ---------- larghezza ---------- */
+
+/* colonna media: etichette corte "U alta", "E basso", "Impact 9" */
+@container ev (max-width: 189px) {
     .scores[data-size="long"] {
         display: none;
     }
@@ -211,158 +247,128 @@
     }
 }
 
-/* poco spazio in altezza: prima sparisce l'orario, poi il titolo va su una riga */
-@container ev (max-height: 84px) {
-    .time {
-        display: none;
-    }
-    .title {
-        font-size: 11.5px;
-        line-height: 13px;
-    }
-}
-
-/* 45 minuti: titolo su due righe più piccole, etichette corte sotto */
-@container ev (max-height: 62px) {
-    .title {
-        -webkit-line-clamp: 2;
-        font-size: 11px;
-        line-height: 12px;
-    }
-    .body {
-        gap: 3px;
-        padding-top: 5px;
-    }
-}
-
-/* schermi piccoli: blocco basso e colonna stretta. I voti diventano pallini
-   a destra, così il titolo ha tre righe tutte per sé */
-@container ev (max-height: 62px) and (max-width: 155px) {
+/* colonna stretta: le etichette non entrano, restano i pallini sotto il titolo */
+@container ev (max-width: 119px) {
     .scores {
         display: none !important;
     }
-    .body {
-        flex-direction: row;
-        align-items: flex-start;
-        gap: 5px;
-        padding: 5px 6px 2px 7px;
-    }
-    .title {
-        flex: 1;
-        min-width: 0;
-        -webkit-line-clamp: 3;
-        font-size: 11px;
-        line-height: 12px;
-    }
     .dots {
         display: flex;
-        flex: none;
-        gap: 3px;
-        align-items: center;
-        padding-top: 1px;
-    }
-}
-
-@container ev (max-height: 62px) and (min-height: 54px) and (max-width: 155px) {
-    .title {
-        -webkit-line-clamp: 4;
-    }
-}
-
-/* le etichette vanno a capo e non ci stanno: prima si tolgono quelle */
-@container ev (max-height: 56px) and (max-width: 120px) {
-    .scores {
-        display: none !important;
     }
     .body {
-        flex-direction: row;
-        align-items: center;
+        padding-left: 6px;
+        padding-right: 6px;
     }
-    .title {
-        flex: 1;
-        min-width: 0;
-    }
-    .dots {
-        display: flex;
-        flex: none;
-        gap: 3px;
-        align-items: center;
-    }
-}
-
-/* meeting molto brevi: titolo e pallini colorati sulla stessa riga */
-@container ev (max-height: 44px) {
-    .scores {
-        display: none !important;
-    }
-    .body {
-        flex-direction: row;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 7px 2px;
-    }
-    .title {
-        flex: 1;
-        min-width: 0;
-    }
-    .dots {
-        display: flex;
-        flex: none;
-        gap: 3px;
-        align-items: center;
-    }
-}
-
-/* blocchi bassi ma non minuscoli: il titolo può andare su due righe più piccole */
-@container ev (max-height: 44px) and (min-height: 30px) {
-    .title {
-        -webkit-line-clamp: 2;
-        font-size: 11px;
-        line-height: 12px;
-    }
-}
-
-@container ev (max-height: 44px) and (min-height: 40px) and (max-width: 155px) {
-    .title {
-        -webkit-line-clamp: 3;
-    }
-    .body {
-        align-items: flex-start;
-        padding-top: 3px;
-    }
-}
-
-@container ev (max-height: 29px) {
-    .title {
-        font-size: 11px;
-        line-height: 13px;
-    }
-    .body {
-        padding: 2px 6px 1px;
-    }
-}
-
-/* colonne strettissime (weekend): via il lucchetto, resta il titolo */
-@container ev (max-width: 90px) {
     .lock {
         display: none;
     }
-    .body {
-        padding-left: 5px;
-        padding-right: 5px;
+}
+
+/* ---------- altezza ---------- */
+
+/* sotto un'ora e mezza: niente orario, c'è già la griglia */
+@container ev (max-height: 99px) {
+    .time {
+        display: none;
     }
 }
 
-.citedBadge {
-    background: var(--navy);
+/* meno di un'ora: titolo su due righe */
+@container ev (max-height: 79px) {
+    .title {
+        -webkit-line-clamp: 2;
+    }
+}
+
+/* blocco basso (45 minuti circa): una riga, titolo a sinistra e pallini a destra */
+@container ev (max-height: 63px) {
+    .body {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 6px 8px;
+    }
+    .title {
+        flex: 1;
+        min-width: 0;
+    }
+    .scores {
+        display: none !important;
+    }
+    .dots {
+        display: flex;
+        padding-top: 0;
+    }
+}
+
+/* blocco minimo (30 minuti o meno): titolo su una riga, centrato in verticale */
+@container ev (max-height: 43px) {
+    .body {
+        align-items: center;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    .title {
+        -webkit-line-clamp: 1;
+        font-size: 11.5px;
+        line-height: 14px;
+    }
+}
+
+@container ev (max-height: 27px) {
+    .title {
+        font-size: 11px;
+        line-height: 13px;
+    }
+    .dot {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+/* ---------- stretto e basso insieme: il titolo ha la precedenza ---------- */
+
+/* i pallini a destra ruberebbero metà riga: vanno sotto il titolo, su una riga sola */
+@container ev (max-width: 119px) and (max-height: 63px) {
+    .body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 6px;
+    }
+    .title {
+        -webkit-line-clamp: 1;
+    }
+}
+
+/* non c'è altezza per due righe: solo il titolo, su tutta la larghezza
+   (categoria e voti restano nel testo per gli screen reader e nel riquadro di dettaglio) */
+@container ev (max-width: 119px) and (max-height: 51px) {
+    .dots {
+        display: none !important;
+    }
+    .body {
+        justify-content: center;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    .title {
+        -webkit-line-clamp: 2;
+    }
+}
+
+@container ev (max-width: 119px) and (max-height: 35px) {
+    .title {
+        -webkit-line-clamp: 1;
+    }
 }
 
 /* traccia di un meeting tolto o spostato dalla demo */
 .ghost {
     position: relative;
     z-index: 0;
-    margin: 1px 0 2px;
-    padding: 6px 8px;
+    margin: 2px 0;
+    padding: 8px;
     border: 1.5px dashed var(--q-drop);
     border-radius: 8px;
     background: repeating-linear-gradient(-45deg, #fff, #fff 6px, #fdf2f2 6px, #fdf2f2 12px);
@@ -371,16 +377,20 @@
 }
 
 .ghost s {
-    display: block;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     font-size: 11px;
     font-weight: 700;
     line-height: 14px;
     color: var(--muted-strong);
+    overflow-wrap: break-word;
 }
 
 .ghost span {
     display: block;
-    margin-top: 2px;
+    margin-top: 4px;
     font-size: 11px;
     font-weight: 700;
     line-height: 14px;
