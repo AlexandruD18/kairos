@@ -72,21 +72,77 @@ describe("EventPopover", () => {
         expect(screen.getByText("1 invitato · tutti hanno accettato")).toBeInTheDocument();
     });
 
-    it("contatta i partecipanti apre una mail a tutti tranne il proprietario", () => {
-        render(<EventPopover meeting={byId("Escalation Performance - FinTech Italia SpA", "2026-11-26")} placement={{}} onClose={() => {}} onDelete={noop} onConfirm={() => {}} onSave={noop} />);
-        const href = screen.getByRole("link", { name: "Contatta i partecipanti" }).getAttribute("href")!;
+    it("mail: destinatari senza il proprietario, modelli del messaggio e link alla posta", async () => {
+        const m = byId("Escalation Performance - FinTech Italia SpA", "2026-11-26");
+        render(<EventPopover meeting={m} placement={{}} onClose={() => {}} onDelete={noop} onConfirm={() => {}} onSave={noop} demoData />);
+        await userEvent.click(screen.getByRole("button", { name: "Scrivi ai partecipanti" }));
+        expect(screen.getByRole("heading", { name: "Scrivi ai partecipanti" })).toBeInTheDocument();
+        expect(screen.getByText("r.marino@fintechitalia.it")).toBeInTheDocument();
+        expect(screen.queryByText("marco.rossi@azienda.it")).not.toBeInTheDocument();
+
+        const message = screen.getByLabelText("Messaggio") as HTMLTextAreaElement;
+        expect(message.value).toContain("verbale");
+        expect(message.value).toContain(m.title);
+        await userEvent.click(screen.getByRole("radio", { name: "Proponi di spostarlo" }));
+        expect(message.value).toContain("possiamo spostare");
+        await userEvent.click(screen.getByRole("radio", { name: "Scrivi tu" }));
+        expect(message.value).toBe("");
+        await userEvent.type(message, "Ci sentiamo domani");
+
+        const href = screen.getByRole("link", { name: "Apri nella posta" }).getAttribute("href")!;
+        expect(href).toMatch(/^mailto:/);
         expect(href).toContain("r.marino@fintechitalia.it");
         expect(href).not.toContain("marco.rossi@azienda.it");
+        expect(decodeURIComponent(href)).toContain("body=Ci sentiamo domani");
+        expect(screen.getByText(/indirizzi della demo sono inventati/)).toBeInTheDocument();
     });
 
-    it("elimina e chiudi chiamano le callback", async () => {
+    it("elimina chiede conferma: Annulla torna al dettaglio, Elimina chiama la callback", async () => {
         const onDelete = vi.fn(async () => {});
-        const onClose = vi.fn();
-        render(<EventPopover meeting={byId("Deep-dive Architettura API e Migrazione DB", "2026-11-26")} placement={{}} onClose={onClose} onDelete={onDelete} onConfirm={() => {}} onSave={noop} />);
+        render(<EventPopover meeting={byId("Deep-dive Architettura API e Migrazione DB", "2026-11-26")} placement={{}} onClose={() => {}} onDelete={onDelete} onConfirm={() => {}} onSave={noop} />);
         await userEvent.click(screen.getByRole("button", { name: "Elimina evento" }));
-        await userEvent.click(screen.getByRole("button", { name: "Chiudi" }));
+        expect(screen.getByRole("heading", { name: "Eliminare questo meeting?" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Annulla" }));
+        expect(onDelete).not.toHaveBeenCalled();
+        expect(screen.getByRole("heading", { name: "Deep-dive Architettura API e Migrazione DB" })).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole("button", { name: "Elimina evento" }));
+        await userEvent.click(screen.getByRole("button", { name: "Elimina" }));
         expect(onDelete).toHaveBeenCalledOnce();
+    });
+
+    it("si chiude con la X, con Esc e con un clic fuori, ma non con un clic dentro", async () => {
+        const onClose = vi.fn();
+        render(
+            <div>
+                <p>fuori</p>
+                <EventPopover meeting={byId("Deep-dive Architettura API e Migrazione DB", "2026-11-26")} placement={{}} onClose={onClose} onDelete={noop} onConfirm={() => {}} onSave={noop} />
+            </div>
+        );
+        await userEvent.click(screen.getByText("Evento singolo"));
+        expect(onClose).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByRole("button", { name: "Chiudi" }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+        await userEvent.keyboard("{Escape}");
+        expect(onClose).toHaveBeenCalledTimes(2);
+        await userEvent.click(screen.getByText("fuori"));
+        expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it("un clic fuori durante la modifica chiude senza salvare", async () => {
+        const onClose = vi.fn();
+        const onSave = vi.fn(async () => {});
+        render(
+            <div>
+                <p>fuori</p>
+                <EventPopover meeting={byId("Deep-dive Architettura API e Migrazione DB", "2026-11-26")} placement={{}} onClose={onClose} onDelete={noop} onConfirm={() => {}} onSave={onSave} />
+            </div>
+        );
+        await userEvent.click(screen.getByRole("button", { name: "Modifica evento" }));
+        await userEvent.type(screen.getByLabelText("Titolo"), " modificato");
+        await userEvent.click(screen.getByText("fuori"));
         expect(onClose).toHaveBeenCalledOnce();
+        expect(onSave).not.toHaveBeenCalled();
     });
 
     it("modifica: salva titolo e orari e blocca una fine prima dell'inizio", async () => {
@@ -120,6 +176,7 @@ describe("EventPopover", () => {
         });
         render(<EventPopover meeting={byId("Deep-dive Architettura API e Migrazione DB", "2026-11-26")} placement={{}} onClose={() => {}} onDelete={onDelete} onConfirm={() => {}} onSave={noop} />);
         await userEvent.click(screen.getByRole("button", { name: "Elimina evento" }));
+        await userEvent.click(screen.getByRole("button", { name: "Elimina" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Evento non trovato");
     });
 });
