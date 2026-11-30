@@ -35,6 +35,7 @@ Con lo storico dei voti Kairos mette ogni meeting in uno di quattro quadranti e 
 - **Gestisce il calendario da chat.** Claude legge gli eventi di Google Calendar e dei calendari ICS (iCloud e simili), crea, sposta e cancella meeting e trova slot liberi tra le 9 e le 18. Gli eventi ICS sono in sola lettura e il backend blocca le modifiche.
 - **Prevede il valore dei meeting futuri.** Per i meeting non ancora valutati Kairos calcola utilità ed effort previsti: usa la media dei ricorrenti con lo stesso titolo, oppure dei meeting con parole del titolo in comune, partendo dalla media generale dell'utente. Due regole correggono il risultato: i meeting con la direzione o con un cliente chiave salgono, quelli a cui sono già invitati molti colleghi del tuo team scendono. Ogni nuovo voto aggiorna subito le previsioni.
 - **Suggerisce a chi delegare.** Dall'organigramma propone fino a tre colleghi in base alle competenze sul tema, all'autonomia decisionale se il meeting è critico, alla crescita dei junior se non lo è, e al fatto di essere liberi in quell'orario.
+- **Si prova in un minuto, senza Claude.** La web app si apre su una demo guidata: cinque domande già pronte, i tool che Claude userebbe e il calendario che cambia davvero a ogni risposta.
 - **Mostra tutto in una web app.** Il calendario settimanale colora i meeting passati per quadrante e mostra l'impact da 0 a 10 di quelli futuri. Quando Claude modifica un evento, il blocco lampeggia e la modifica compare nel pannello "Attività di Claude", aggiornato ogni 3 secondi.
 
 ![Dettaglio di un meeting: descrizione, invitati, voti di utilità ed effort e azioni rapide](docs/img/kairos-dettaglio-meeting.png)
@@ -72,7 +73,7 @@ Alcune scelte:
 
 Serve **Node.js 22.13 o superiore**, per SQLite integrato.
 
-### Solo la web app (un minuto)
+### La demo guidata (un minuto, senza chiavi)
 
 ```bash
 cd frontend-next
@@ -81,7 +82,19 @@ cp .env.example .env.local     # Windows: copy .env.example .env.local
 npm run dev                    # http://localhost:3000
 ```
 
-Usa i dati di esempio inclusi: 62 meeting di un'azienda inventata, sulla settimana scorsa, quella corrente e la prossima. Le date si spostano da sole, quindi la demo non resta mai vuota. Il pulsante "Simula una modifica" fa vedere cosa succede quando Claude sposta un evento.
+La web app si apre sulla scheda **Demo con Claude**: cinque domande già pronte, da mandare una alla volta.
+
+1. "Cosa ho domani?": Claude legge l'agenda e la previsione dell'impact, e il calendario evidenzia i meeting.
+2. "Com'è andato…? Inutile, e mi ha stancato": Claude salva il voto e il meeting diventa rosso, da eliminare.
+3. "Quali meeting dovrei eliminare o accorciare?": i suggerimenti, calcolati dai voti passati.
+4. "Sì, toglilo": il prossimo meeting da eliminare sparisce, e al suo posto resta la traccia "Tolto da Claude".
+5. "Sposta… in un buco libero": Claude trova uno slot e il meeting si sposta.
+
+![Demo guidata: Claude ha appena salvato il voto, il meeting è evidenziato nel calendario e la risposta dice cosa è cambiato](docs/img/kairos-demo-guidata.png)
+
+Sotto ogni domanda si vedono i tool del server MCP che Claude userebbe, con i nomi veri (`list_events`, `rate_meeting`, `update_event`…). I meeting citati restano in primo piano e gli altri si attenuano, e ogni risposta che cambia il calendario dice in una riga cosa è cambiato. La conversazione è ricostruita e la pagina lo dice. Le modifiche al calendario invece sono reali, calcolate sui dati di esempio: 62 meeting di un'azienda inventata, spostati sempre sulla settimana corrente, quindi la demo funziona in qualsiasi giorno la si apra. Ricaricando la pagina o con "Ricomincia" tutto torna allo stato iniziale.
+
+La demo è stata rivista da due revisori indipendenti, uno di design e uno di accessibilità WCAG 2.1 AA: i rapporti sono in [`docs/revisioni/`](docs/revisioni/).
 
 ### Tutto il sistema, con Claude
 
