@@ -1,0 +1,69 @@
+/* stessa larghezza del pannello laterale di sempre (Sidebar.module.css) */
+.panel {
+    flex: 0 0 clamp(280px, 22vw, 340px);
+    min-width: 0;
+    max-width: clamp(280px, 22vw, 340px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* schede a segmenti: due sole scelte, sempre visibili */
+.tabs {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.tabs button {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted-strong);
+}
+
+.tabs button:hover {
+    color: var(--text);
+    background: var(--bg);
+}
+
+/* scheda attiva leggera: l'unico blocco saturo resta l'azione principale */
+.tabs button[aria-selected="true"] {
+    background: var(--blue-tint);
+    color: var(--navy);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px #b9cdf5;
+}
+
+.body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.body[hidden] {
+    display: none;
+}
+
+/* tablet e telefono: il pannello va a tutta larghezza; la demo sta sopra il calendario */
+@media (max-width: 900px) {
+    .panel {
+        flex: none;
+        max-width: none;
+    }
+
+    .demoFirst {
+        order: -1;
+    }
+}

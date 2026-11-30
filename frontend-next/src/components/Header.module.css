@@ -137,3 +137,21 @@
         width: 100%;
     }
 }
+
+/* la demo ha aperto un'altra settimana: il titolo si accende una volta */
+.rangeFlash {
+    border-radius: 6px;
+    animation: weekFlash 1.2s ease-out 1;
+}
+
+@keyframes weekFlash {
+    0%,
+    40% {
+        background: var(--blue-tint);
+        box-shadow: 0 0 0 6px var(--blue-tint);
+    }
+    100% {
+        background: transparent;
+        box-shadow: 0 0 0 6px transparent;
+    }
+}

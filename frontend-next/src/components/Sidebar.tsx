@@ -11,11 +11,14 @@ interface Props {
     canSimulate: boolean;
     onSimulate: () => void;
     onOpen: (m: Meeting) => void;
+    /** dentro la scheda "Panoramica": niente landmark proprio e altezza del contenitore */
+    embedded?: boolean;
 }
 
-export function Sidebar({ activity, upcoming, suggestions, selectedId, canSimulate, onSimulate, onOpen }: Props) {
+export function Sidebar({ activity, upcoming, suggestions, selectedId, canSimulate, onSimulate, onOpen, embedded = false }: Props) {
+    const Root = embedded ? "div" : "aside";
     return (
-        <aside className={styles.side}>
+        <Root className={`${styles.side} ${embedded ? styles.embedded : ""}`}>
             <section className={styles.activity} aria-label="Attività di Claude">
                 <div className={styles.activityHead}>
                     <h2>Attività di Claude</h2>
@@ -95,7 +98,10 @@ export function Sidebar({ activity, upcoming, suggestions, selectedId, canSimula
                 {suggestions.map((s) => (
                     <div key={s.title} className={styles.tip}>
                         <div className={styles.tipHead}>
-                            <strong>{s.title}</strong>
+                            <strong>
+                                {s.title}
+                                {s.count && s.count > 1 ? <span className={styles.times}> · {s.count} volte</span> : null}
+                            </strong>
                             <span className={`${styles.qChip} ${styles[`q_${s.quadrant}`]}`}>{QUADRANT_LABEL[s.quadrant]}</span>
                         </div>
                         <span className={styles.tipText}>{s.text}</span>
@@ -103,6 +109,6 @@ export function Sidebar({ activity, upcoming, suggestions, selectedId, canSimula
                 ))}
                 {suggestions.length === 0 && <p className={styles.empty}>Servono meeting già valutati.</p>}
             </section>
-        </aside>
+        </Root>
     );
 }

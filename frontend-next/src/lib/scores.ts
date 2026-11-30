@@ -55,7 +55,7 @@ export function impactFromRating(rating: number): number {
 
 export function impactVerdict(impact: number): { tone: Tone; text: string; short: string } {
     if (impact >= 7) return { tone: "good", text: "vale la pena partecipare", short: "vale la pena" };
-    if (impact >= 4) return { tone: "mid", text: "valuta se delegarlo", short: "valuta" };
+    if (impact >= 4) return { tone: "mid", text: "valuta se delegarlo", short: "delegabile" };
     return { tone: "bad", text: "puoi saltarlo", short: "puoi saltarlo" };
 }
 
@@ -80,10 +80,9 @@ export function suggestionsFrom(meetings: Meeting[]): Suggestion[] {
     const order: Quadrant[] = ["drop", "shorten", "optimize"];
     const list = [...groups].map(([title, g]) => {
         const quadrant = quadrantOf(g.r / g.n, g.e / g.n);
-        const times = g.n > 1 ? ` (${g.n} volte)` : "";
-        return { title, quadrant, text: ADVICE[quadrant] + times, weight: g.e / g.n - g.r / g.n + g.n * 0.1 };
+        return { title, quadrant, text: ADVICE[quadrant], count: g.n, weight: g.e / g.n - g.r / g.n + g.n * 0.1 };
     });
     return order
         .flatMap((q) => list.filter((s) => s.quadrant === q).sort((a, b) => b.weight - a.weight).slice(0, 1))
-        .map(({ title, quadrant, text }) => ({ title, quadrant, text }));
+        .map(({ title, quadrant, text, count }) => ({ title, quadrant, text, count }));
 }

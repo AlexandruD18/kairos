@@ -8,9 +8,11 @@ interface Props {
     onPrev: () => void;
     onNext: () => void;
     onToday: () => void;
+    /** cambia quando la demo apre un'altra settimana: il titolo lampeggia una volta */
+    flashKey?: number;
 }
 
-export function Header({ weekStart, status, onPrev, onNext, onToday }: Props) {
+export function Header({ weekStart, status, onPrev, onNext, onToday, flashKey = 0 }: Props) {
     const live = status.source === "api";
     const label = !live
         ? "Dati di esempio"
@@ -75,11 +77,14 @@ export function Header({ weekStart, status, onPrev, onNext, onToday }: Props) {
                         <path d="m9 18 6-6-6-6" />
                     </svg>
                 </button>
-                <h1 className={styles.range}>{fmtWeekRange(weekStart)}</h1>
+                <h1 key={flashKey} className={`${styles.range} ${flashKey > 0 ? styles.rangeFlash : ""}`}>
+                    {fmtWeekRange(weekStart)}
+                </h1>
             </div>
 
             <div className={styles.right}>
-                {(!live || status.backendMock) && <span className={styles.mock}>MOCK</span>}
+                {!live && <span className={styles.mock}>Demo</span>}
+                {live && status.backendMock && <span className={styles.mock}>MOCK</span>}
                 <span className={styles.status} role="status">
                     <span className={`${styles.dot} ${live && !status.online ? styles.dotOff : ""}`} />
                     {label}

@@ -5,6 +5,10 @@
 // calendario vuoto a chi apre la demo più avanti, i meeting vengono spostati di
 // settimane intere: la settimana dell'ultimo meeting valutato diventa quella
 // corrente. Giorni della settimana e orari restano uguali.
+//
+// Dopo lo spostamento ogni meeting si adatta al momento in cui apri la pagina:
+// i futuri mostrano l'impact previsto (anche se nel file avevano già un voto),
+// i passati senza voto restano "da valutare", come succede nella realtà.
 import raw from "@/data/calendario.json";
 import { addDays, startOfWeek } from "./dates";
 import type { Level, Meeting, ResponseStatus } from "./types";
@@ -27,13 +31,9 @@ const data = raw as { calendar_owner: string; events: RawEvent[] };
 
 export const CALENDAR_OWNER = data.calendar_owner;
 
-/** Il "giorno della demo" del file: l'ultimo meeting già valutato. */
+/** Il "momento della demo" del file: la fine dell'ultimo meeting già valutato. */
 export const DEMO_DATE = new Date(
-    data.events
-        .filter((e) => e.utilita !== null)
-        .map((e) => e.start)
-        .sort()
-        .at(-1) ?? data.events[0].start,
+    Math.max(...data.events.filter((e) => e.utilita !== null).map((e) => new Date(e.end).getTime())),
 );
 
 const WEEK = 7 * 86_400_000;
@@ -43,25 +43,32 @@ export function demoWeekShift(now: Date): number {
     return Math.round((startOfWeek(now).getTime() - startOfWeek(DEMO_DATE).getTime()) / WEEK);
 }
 
-function toMeeting(e: RawEvent, days: number): Meeting {
+function toMeeting(e: RawEvent, days: number, now: Date): Meeting {
     const mine = e.attendees.find((a) => a.email === CALENDAR_OWNER);
-    const rated = e.utilita !== null && e.effort !== null;
+    // addDays lavora sull'ora locale: anche col cambio dell'ora legale l'orario resta lo stesso
+    const start = addDays(new Date(e.start), days);
+    const end = addDays(new Date(e.end), days);
+    const past = end <= now;
+    const rated = past && e.utilita !== null && e.effort !== null;
     return {
         id: e.id,
         title: e.title,
         description: e.description,
-        // addDays lavora sull'ora locale: anche col cambio dell'ora legale l'orario resta lo stesso
-        start: addDays(new Date(e.start), days),
-        end: addDays(new Date(e.end), days),
+        start,
+        end,
         organizer: e.organizer,
         attendees: e.attendees.map((a) => ({ email: a.email, status: a.response_status as ResponseStatus })),
         recurring: e.is_recurring,
         readonly: false,
         calendar: "Lavoro",
-        myResponse: (mine?.response_status as ResponseStatus) ?? "accepted",
-        utilita: e.utilita as Level | null,
-        effort: e.effort as Level | null,
-        impact: rated ? null : Math.round(e.likeability / 10),
+        // un invito rimasto senza risposta e ormai passato non è più "da confermare"
+        myResponse:
+            past && mine?.response_status === "needsAction"
+                ? "accepted"
+                : ((mine?.response_status as ResponseStatus) ?? "accepted"),
+        utilita: rated ? (e.utilita as Level) : null,
+        effort: rated ? (e.effort as Level) : null,
+        impact: past ? null : Math.round(e.likeability / 10),
         impactReasons: [],
     };
 }
@@ -69,5 +76,5 @@ function toMeeting(e: RawEvent, days: number): Meeting {
 /** I meeting della demo spostati sulla settimana di `now` (nei test si passa DEMO_DATE: date originali). */
 export function loadMockMeetings(now: Date = new Date()): Meeting[] {
     const days = demoWeekShift(now) * 7;
-    return data.events.map((e) => toMeeting(e, days));
+    return data.events.map((e) => toMeeting(e, days, now));
 }

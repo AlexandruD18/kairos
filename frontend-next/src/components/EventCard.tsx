@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { fmtTime } from "@/lib/dates";
+import { QUADRANT_LABEL } from "@/lib/scores";
 import { impactVerdict, LEVEL_LABEL, quadrantOfMeeting, toneOf } from "@/lib/scores";
 import type { Meeting } from "@/lib/types";
 import styles from "./EventCard.module.css";
@@ -9,6 +10,12 @@ interface Props {
     style: CSSProperties;
     selected: boolean;
     flashing: boolean;
+    /** evidenziato dalla demo guidata */
+    highlighted?: boolean;
+    /** già finito: se non ha voti è "da valutare" */
+    past?: boolean;
+    /** la demo sta mostrando altri meeting: questo passa in secondo piano */
+    dimmed?: boolean;
     onOpen: () => void;
 }
 
@@ -17,21 +24,39 @@ interface Props {
  * con le container query, mostra quella che entra intera nello spazio del blocco.
  * Il testo completo resta sempre nel tooltip e nel riquadro di dettaglio.
  */
-export function EventCard({ meeting: m, style, selected, flashing, onOpen }: Props) {
+const weekday = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric" });
+/** Lettera del livello, così i pallini non dicono le cose solo col colore */
+const LETTER = { alto: "A", medio: "M", basso: "B" } as const;
+
+export function EventCard({ meeting: m, style, selected, flashing, highlighted = false, past = false, dimmed = false, onOpen }: Props) {
     const quadrant = quadrantOfMeeting(m);
     const pending = m.myResponse === "needsAction";
-    const stripe = quadrant ? `var(--q-${quadrant})` : m.readonly ? "#7c3aed" : "var(--blue)";
     const rated = m.utilita !== null && m.effort !== null;
+    const toRate = past && !rated;
+    const stripe = quadrant ? `var(--q-${quadrant})` : m.readonly ? "#7c3aed" : toRate ? "var(--q-unrated)" : "var(--blue)";
     const verdict = m.impact !== null ? impactVerdict(m.impact) : null;
     const extra = pending ? " · da confermare" : m.recurring ? " · ricorrente" : "";
     const time = `${fmtTime(m.start)} – ${fmtTime(m.end)}${extra}`;
 
     const u = rated ? { tone: toneOf("utilita", m.utilita), text: LEVEL_LABEL.utilita[m.utilita!] } : null;
     const e = rated ? { tone: toneOf("effort", m.effort), text: LEVEL_LABEL.effort[m.effort!] } : null;
-    const scoreLine = u && e ? `Utilità ${u.text} · Effort ${e.text}` : verdict ? `Impact ${m.impact}/10 · ${verdict.short}` : "";
+    const scoreLine = u && e
+        ? `Utilità ${u.text} · Effort ${e.text}`
+        : verdict
+          ? `Impact ${m.impact}/10 · ${verdict.short}`
+          : toRate
+            ? "Da valutare"
+            : "";
     const tooltip = [m.title, time, scoreLine].filter(Boolean).join("\n");
 
-    const className = [styles.event, pending && styles.pending, selected && styles.selected, flashing && styles.flashing]
+    const className = [
+        styles.event,
+        pending && styles.pending,
+        selected && styles.selected,
+        highlighted && styles.highlighted,
+        flashing && styles.flashing,
+        dimmed && !highlighted && !flashing && styles.dimmed,
+    ]
         .filter(Boolean)
         .join(" ");
 
@@ -40,8 +65,19 @@ export function EventCard({ meeting: m, style, selected, flashing, onOpen }: Pro
             className={className}
             style={{ ...style, "--stripe": stripe } as CSSProperties}
             onClick={onOpen}
+            data-meeting-id={m.id}
             title={tooltip}
-            aria-label={`${m.title}, ${fmtTime(m.start)}`}
+            aria-label={[
+                m.title,
+                weekday.format(m.start),
+                fmtTime(m.start),
+                quadrant && QUADRANT_LABEL[quadrant].toLowerCase(),
+                toRate && "da valutare",
+                highlighted && "citato da Claude",
+                flashing && "modificato da Claude",
+            ]
+                .filter(Boolean)
+                .join(", ")}
         >
             <span className={styles.body}>
                 <span className={styles.title}>
@@ -79,12 +115,31 @@ export function EventCard({ meeting: m, style, selected, flashing, onOpen }: Pro
                     </>
                 )}
 
-                {(rated || verdict) && (
+                {toRate && (
+                    <>
+                        <span className={styles.scores} data-size="long">
+                            <span className={`${styles.chip} ${styles.unrated}`}>Da valutare</span>
+                        </span>
+                        <span className={styles.scores} data-size="short">
+                            <span className={`${styles.chip} ${styles.unrated}`}>Da valutare</span>
+                        </span>
+                    </>
+                )}
+
+                {(rated || verdict || toRate) && (
                     <span className={styles.dots} data-size="dots" aria-hidden="true">
-                        {u && e ? (
+                        {toRate ? (
+                            <span className={styles.mini} data-tone="none">
+                                ?
+                            </span>
+                        ) : u && e ? (
                             <>
-                                <span className={styles.dot} data-tone={u.tone} />
-                                <span className={styles.dot} data-tone={e.tone} />
+                                <span className={styles.dot} data-tone={u.tone}>
+                                    {LETTER[m.utilita!]}
+                                </span>
+                                <span className={styles.dot} data-tone={e.tone}>
+                                    {LETTER[m.effort!]}
+                                </span>
                             </>
                         ) : (
                             <span className={styles.mini} data-tone={verdict!.tone}>
@@ -97,6 +152,7 @@ export function EventCard({ meeting: m, style, selected, flashing, onOpen }: Pro
                 <span className={styles.time}>{time}</span>
             </span>
             {flashing && <span className={styles.flashBadge}>Modificato da Claude</span>}
+            {highlighted && !flashing && <span className={`${styles.flashBadge} ${styles.citedBadge}`}>Citato da Claude</span>}
         </button>
     );
 }
