@@ -15,7 +15,7 @@
 }
 
 /* tablet e telefono: la pagina scorre e il pannello va sotto il calendario */
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
     .app {
         height: auto;
         min-height: 100vh;

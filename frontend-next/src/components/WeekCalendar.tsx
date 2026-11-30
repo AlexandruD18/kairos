@@ -179,8 +179,8 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, h
                                 style={{
                                     gridColumn: dayIndex(weekStart, m.start) + 2,
                                     gridRow: `${rowOf(m.start)} / ${Math.max(rowOf(m.end), rowOf(m.start) + 1)}`,
-                                    marginLeft: `calc(${(lane.lane / lane.of) * 100}% + 3px)`,
-                                    width: `calc(${100 / lane.of}% - 7px)`,
+                                    marginLeft: `calc(${(lane.lane / lane.of) * 100}% + 4px)`,
+                                    width: `calc(${100 / lane.of}% - 8px)`,
                                 }}
                             />
                         );
@@ -197,8 +197,8 @@ export function WeekCalendar({ weekStart, meetings, now, selectedId, flashIds, h
                                 style={{
                                     gridColumn: dayIndex(weekStart, g.start) + 2,
                                     gridRow: `${rowOf(g.start)} / ${Math.max(rowOf(g.end), rowOf(g.start) + 1)}`,
-                                    marginLeft: "3px",
-                                    width: "calc(100% - 7px)",
+                                    marginLeft: "4px",
+                                    width: "calc(100% - 8px)",
                                 }}
                             >
                                 <s>{g.title}</s>

@@ -305,7 +305,7 @@
 }
 
 /* tablet: due colonne sotto il calendario; telefono: una colonna */
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
     .side {
         flex: none;
         max-width: none;
@@ -339,7 +339,7 @@
 }
 
 /* schermi bassi (portatile 1280x720): via la frase dei suggerimenti, più spazio all'impact */
-@media (max-height: 780px) and (min-width: 901px) {
+@media (max-height: 780px) and (min-width: 1100px) {
     .tipText {
         display: none;
     }
